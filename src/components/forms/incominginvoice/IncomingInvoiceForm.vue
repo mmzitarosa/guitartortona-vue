@@ -1,6 +1,8 @@
 <template>
   <Card>
-    <template #title>{{ constants.card.title }}</template>
+    <template #title>{{
+      existingItem ? constants.card.titleExisting : constants.card.title
+    }}</template>
     <template #subtitle>{{ constants.card.subtitle }}</template>
     <template #content>
       <ProgressBar
@@ -109,9 +111,9 @@
 
         <!-- Bottoni di destra -->
         <div class="flex flex-wrap justify-end gap-2">
-          <!-- Tasto Elimina (archivia) - Modifica: operatore solo bozze, admin sempre -->
+          <!-- Tasto Elimina (archivia) - Visualizzazione e modifica, secondo stato e ruolo -->
           <Button
-            v-if="canArchive"
+            v-if="existingItem && permissions.archive"
             type="button"
             rounded
             text
@@ -121,27 +123,27 @@
           />
 
           <!-- Fattura eliminata: solo admin, ripristino ed eliminazione definitiva -->
-          <template v-if="model.archived && canDelete">
-            <Button
-              type="button"
-              text
-              severity="danger"
-              :label="constants.hardDelete.label"
-              icon="pi pi-times-circle"
-              @click="emit('hardDelete')"
-            />
-            <Button
-              type="button"
-              outlined
-              :label="constants.restore.label"
-              icon="pi pi-replay"
-              @click="emit('restore')"
-            />
-          </template>
+          <Button
+            v-if="permissions.hardDelete"
+            type="button"
+            text
+            severity="danger"
+            :label="constants.hardDelete.label"
+            icon="pi pi-times-circle"
+            @click="emit('hardDelete')"
+          />
+          <Button
+            v-if="permissions.restore"
+            type="button"
+            outlined
+            :label="constants.restore.label"
+            icon="pi pi-replay"
+            @click="emit('restore')"
+          />
 
           <!-- Tasto Edit - Visualizzazione  -->
           <Button
-            v-if="readonly && !model.archived"
+            v-if="readonly && permissions.edit"
             type="button"
             rounded
             text
@@ -169,11 +171,11 @@
           />
 
           <Button
-            v-else-if="isEditable(model)"
+            v-else-if="permissions.confirm"
             type="button"
             outlined
-            label="Conferma"
-            icon="pi pi-check"
+            :label="constants.confirm.label"
+            :icon="constants.confirm.icon"
             @click="emit('complete')"
           />
         </div>
@@ -189,7 +191,6 @@ import { computed, onMounted } from 'vue'
 import Card from 'primevue/card'
 import { Button, Message, ProgressBar } from 'primevue'
 import type { IncomingInvoice } from '@/types/incomingInvoice'
-import { isEditable } from '@/types/incomingInvoice'
 import ChangesDialog from '@/components/layout/ChangesDialog.vue'
 import InputDateField from '@/components/layout/fields/InputDateField.vue'
 import InputAmountField from '@/components/layout/fields/InputAmountField.vue'
@@ -221,7 +222,7 @@ const props = withDefaults(defineProps<IncomingInvoiceFormProps>(), {
   loading: false,
 })
 
-const { canDelete, canEdit } = useRoles()
+const { invoicePermissions } = useRoles()
 
 const emit = defineEmits<{
   submit: []
@@ -242,14 +243,9 @@ const {
   formatter: supplierFormatter,
 } = useSuppliers()
 
-const readonly = computed(() => !props.editable || !!model.value.archived)
+const permissions = computed(() => invoicePermissions(model.value))
 
-const canArchive = computed(
-  () =>
-    props.existingItem &&
-    !readonly.value &&
-    (canDelete || (canEdit && model.value.status === 'DRAFT')),
-)
+const readonly = computed(() => !props.editable || (props.existingItem && !permissions.value.edit))
 
 onMounted(async () => {
   await loadSuppliers()

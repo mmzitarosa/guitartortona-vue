@@ -13,11 +13,11 @@
   </span>
 </template>
 
-<script setup lang="ts" generic="T extends Record<string, any>">
+<script setup lang="ts" generic="T extends object">
 import { computed } from 'vue'
 import { SelectButton } from 'primevue'
 
-interface SelectButtonFieldProps<T extends Record<string, any>> {
+interface SelectButtonFieldProps<T extends object> {
   inputId: string
   readonly?: boolean
   options: T[]

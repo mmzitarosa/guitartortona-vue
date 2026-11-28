@@ -1,6 +1,5 @@
 import type { Brand } from '@/types/brand'
 import type { Category } from '@/types/category'
-import type { IncomingInvoiceProduct } from '@/types/incomingInvoiceProduct'
 import type { Sale } from '@/types/sale'
 
 export interface Product {
@@ -8,6 +7,7 @@ export interface Product {
   code?: string
   internalCode?: string
   usedReference?: string
+  usedReceiptId?: number
   brand?: Brand
   category?: Category
   description?: string

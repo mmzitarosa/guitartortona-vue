@@ -2,7 +2,7 @@ import {
   getProductDetail,
   getProductDetailByCode,
   printProductLabel,
-  updateProduct
+  updateProduct,
 } from '@/services/api/productService'
 import { useForm } from './useForm'
 import type { Product } from '@/types/product'

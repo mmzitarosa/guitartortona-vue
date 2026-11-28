@@ -56,7 +56,7 @@ interface SaleFormProps {
 
 const quantity = ref(1)
 
-const props = withDefaults(defineProps<SaleFormProps>(), {
+withDefaults(defineProps<SaleFormProps>(), {
   loading: false,
 })
 

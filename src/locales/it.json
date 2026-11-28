@@ -1,5 +1,11 @@
 {
   "common": {
+    "changes": {
+      "field": "Dato",
+      "before": "Prima",
+      "after": "Dopo",
+      "value": "Valore inserito"
+    },
     "labels": {
       "date": "Data",
       "amount": "Importo",
@@ -22,8 +28,15 @@
       "brand": "Marca",
       "price": "Prezzo di Vendita",
       "vat": "IVA",
+      "purchaseDivider": "Acquisto",
+      "saleDivider": "Vendita",
+      "taxedPurchasePrice": "Acquisto (IVA Inclusa):",
       "purchasePrice": "Prezzo di Acquisto (IVA Esclusa)",
-      "quantity": "Quantità"
+      "quantity": "Quantità",
+      "currentStock": "Giacenza attuale",
+      "countedStock": "Quantità contata",
+      "difference": "Differenza",
+      "adjustmentReason": "Motivo"
     },
     "messages": {
       "dateRequired": "Seleziona una data",
@@ -54,6 +67,9 @@
       "priceRequired": "Inserisci il prezzo",
       "quantityRequired": "Inserisci la quantità",
       "quantityInvalid": "La quantità deve essere almeno 1",
+      "countedStockRequired": "Inserisci la quantità contata",
+      "countedStockSame": "La quantità contata coincide con la giacenza",
+      "adjustmentReasonRequired": "Inserisci il motivo della rettifica",
       "vatRequired": "Seleziona l'IVA",
       "vatInvalid": "L'IVA deve essere compresa tra 0 e 100"
     },
@@ -94,6 +110,14 @@
       "label": "Ripristina",
       "icon": "pi pi-replay"
     },
+    "edit": {
+      "label": "Modifica",
+      "icon": "pi pi-pencil"
+    },
+    "confirm": {
+      "label": "Conferma",
+      "icon": "pi pi-check"
+    },
     "hardDelete": {
       "label": "Elimina definitivamente",
       "icon": "pi pi-times-circle"
@@ -109,6 +133,10 @@
     "sell": {
       "label": "Vendita",
       "icon": "pi pi-shopping-cart"
+    },
+    "adjust": {
+      "label": "Rettifica giacenza",
+      "icon": "pi pi-sliders-h"
     }
   },
   "dialogs": {
@@ -206,29 +234,48 @@
   },
   "status": {
     "draft": {
-      "label": "BOZZA",
+      "label": "Bozza",
+      "icon": "pi pi-pencil",
       "severity": "warn"
     },
     "completed": {
       "label": "OK",
+      "icon": "pi pi-check-circle",
       "severity": "success"
     },
     "other": {
-      "label": "ALTRO",
+      "label": "Altro",
+      "icon": "pi pi-question-circle",
       "severity": "error"
     },
     "archived": {
-      "label": "ELIMINATA",
+      "label": "Eliminata",
+      "icon": "pi pi-trash",
       "severity": "secondary"
+    },
+    "ledgerPending": {
+      "label": "Bozza",
+      "icon": "pi pi-pencil",
+      "severity": "warn"
+    },
+    "ledgerCompleted": {
+      "label": "Confermata",
+      "icon": "pi pi-check-circle",
+      "severity": "success"
     }
   },
   "cards": {
     "newRecord": {
       "title": "Nuovo Record",
-      "subtitle": "Dati Record"
+      "titleExisting": "Record",
+      "subtitle": "Dati Record",
+      "archivedMessage": "Riga eliminata. Per modificarla ripristinala prima.",
+      "pendingMessage": "Riga in bozza: generata da un altro documento, non ancora verificata.",
+      "receiptLinkLabel": "Vedi la ricevuta"
     },
     "newInvoice": {
       "title": "Nuova Fattura",
+      "titleExisting": "Fattura",
       "subtitle": "Dati Fattura",
       "archivedMessage": "Fattura eliminata. Per modificarla ripristinala prima."
     },
@@ -248,6 +295,9 @@
     "sale": {
       "legend": "Vendita"
     },
+    "stockAdjustment": {
+      "legend": "Rettifica giacenza"
+    },
     "print": {
       "legend": "Stampa"
     },
@@ -256,6 +306,8 @@
       "empty": "Nessun movimento registrato",
       "draft": "Bozza",
       "sale": "Vendita",
+      "stockAdjustment": "Rettifica giacenza",
+      "stock": "Giacenza",
       "purchase": "Acquisto",
       "invoice": "Fattura {number}",
       "receipt": "Ricevuta Usato {number}",
@@ -280,7 +332,12 @@
     },
     "toDate": {
       "label": "Filtra a"
-    }
+    },
+    "pending": {
+      "label": "Da confermare"
+    },
+    "clear": "Rimuovi filtri",
+    "state": "Stato"
   },
   "layout": {
     "header": {
@@ -289,6 +346,21 @@
     "sidebar": {
       "userPrefix": "Utente: "
     }
+  },
+  "customers": {
+    "title": "Anagrafica clienti",
+    "search": "Nome, città o documento",
+    "searchLabel": "Cerca cliente",
+    "empty": "Nessun cliente trovato.",
+    "loading": "Caricando i clienti...",
+    "columns": {
+      "name": "Nominativo",
+      "address": "Indirizzo",
+      "document": "Documento"
+    },
+    "archiveMessage": "Il cliente non sarà più selezionabile nelle ricevute. Le ricevute già compilate non cambiano.",
+    "hardDeleteMessage": "L'eliminazione definitiva cancella il cliente dall'anagrafica. Le ricevute già compilate mantengono i loro dati.",
+    "archivedMessage": "Cliente eliminato. Per modificarlo ripristinalo prima."
   },
   "navigation": {
     "titles": {
@@ -315,7 +387,55 @@
       "inventory": "Inventario",
       "insertRecord": "Inserisci Record",
       "ledger": "Brogliaccio",
-      "audit": "Registro modifiche"
+      "audit": "Registro modifiche",
+      "customers": "Anagrafica clienti"
+    }
+  },
+  "incomingInvoices": {
+    "list": {
+      "empty": "Nessuna fattura trovata.",
+      "loading": "Caricando le fatture...",
+      "supplierFilter": "Filtro per Fornitore",
+      "columns": {
+        "date": "Data",
+        "invoice": "Fattura",
+        "supplier": "Fornitore",
+        "number": "Numero",
+        "quantity": "Prodotti",
+        "amount": "Importo",
+        "status": "Stato"
+      }
+    }
+  },
+  "ledger": {
+    "list": {
+      "empty": "Nessun record trovato.",
+      "loading": "Caricando i record...",
+      "year": "Periodo",
+      "columns": {
+        "date": "Data",
+        "invoice": "Fattura",
+        "description": "Descrizione / Causale",
+        "bank": "Cassa/Banca",
+        "paymentType": "S/A",
+        "status": "Stato",
+        "receiptNumber": "Ultime3",
+        "amount": "Importo"
+      }
+    }
+  },
+  "products": {
+    "list": {
+      "empty": "Nessun prodotto trovato.",
+      "loading": "Caricando i prodotti...",
+      "columns": {
+        "product": "Prodotto",
+        "quantity": "Quantità",
+        "price": "Prezzo"
+      },
+      "filters": {
+        "available": "Disponibili"
+      }
     }
   },
   "incomingInvoiceProducts": {
@@ -325,10 +445,12 @@
       "empty": "Nessun prodotto trovato.",
       "loading": "Caricando i prodotti...",
       "columns": {
+        "product": "Prodotto",
         "category": "Categoria",
         "brand": "Marca",
         "description": "Descrizione",
         "quantity": "Quantità",
+        "quantityShort": "Qtà",
         "purchase": "Acquisto",
         "amount": "Importo",
         "vat": "IVA",
@@ -337,13 +459,14 @@
       "footer": {
         "total": "Totale",
         "vatExcluded": "IVA Esclusa",
-        "vatIncluded": "IVA Inclusa:"
+        "vatIncluded": "IVA Inclusa"
       }
     }
   },
   "usedReceipt": {
     "card": {
       "title": "Nuova Ricevuta",
+      "titleExisting": "Ricevuta",
       "subtitle": "Dati Ricevuta",
       "archivedMessage": "Ricevuta eliminata. Per modificarla ripristinala prima."
     },
@@ -396,6 +519,47 @@
     "confirm": {
       "label": "Conferma"
     },
+    "ledgerAlignment": {
+      "openLedger": "Vedi nel brogliaccio",
+      "review": "Rivedi",
+      "notice": {
+        "UPDATE": "La ricevuta è stata modificata dopo la registrazione: il brogliaccio non è allineato.",
+        "ARCHIVE": "La ricevuta è eliminata, ma la riga del brogliaccio è ancora attiva."
+      },
+      "title": {
+        "UPDATE": "Brogliaccio non allineato",
+        "ARCHIVE": "Ricevuta eliminata",
+        "DELETE": "Eliminazione definitiva"
+      },
+      "message": {
+        "UPDATE": "Vuoi aggiornare la riga del brogliaccio con i nuovi valori della ricevuta o lasciarla com'è?",
+        "ARCHIVE": "Vuoi eliminare anche la riga del brogliaccio generata da questa ricevuta o lasciarla com'è?",
+        "DELETE": "La riga del brogliaccio generata da questa ricevuta è ancora attiva: vuoi eliminarla insieme alla ricevuta o lasciarla com'è?"
+      },
+      "columns": {
+        "field": "Dato",
+        "current": "Brogliaccio",
+        "proposed": "Ricevuta"
+      },
+      "fields": {
+        "date": "Data",
+        "reason": "Cliente",
+        "amount": "Importo"
+      },
+      "accept": {
+        "UPDATE": "Allinea brogliaccio",
+        "ARCHIVE": "Elimina riga",
+        "DELETE": "Elimina anche la riga"
+      },
+      "ignore": "Ignora",
+      "keep": "Lascia la riga",
+      "archiveRow": "La riga verrà eliminata.",
+      "toastTitle": "Brogliaccio",
+      "toast": {
+        "ALIGN": "La riga del brogliaccio è stata allineata.",
+        "IGNORE": "La differenza è stata ignorata."
+      }
+    },
     "print": {
       "receipt": "Stampa ricevuta",
       "label": "Stampa etichetta",
@@ -406,10 +570,10 @@
       "printLabels": "Stampa etichette"
     },
     "status": {
-      "draft": { "label": "BOZZA", "severity": "warn" },
-      "pending": { "label": "CONFERMATA", "severity": "info" },
-      "completed": { "label": "REGISTRATA", "severity": "success" },
-      "archived": { "label": "ELIMINATA", "severity": "secondary" }
+      "draft": { "label": "Bozza", "icon": "pi pi-pencil", "severity": "warn" },
+      "pending": { "label": "Confermata", "icon": "pi pi-check", "severity": "info" },
+      "completed": { "label": "Registrata", "icon": "pi pi-check-circle", "severity": "success" },
+      "archived": { "label": "Eliminata", "icon": "pi pi-trash", "severity": "secondary" }
     },
     "products": {
       "title": "Gestione Prodotti",
@@ -420,6 +584,7 @@
       "saleDivider": "Vendita",
       "empty": "Nessun prodotto trovato.",
       "columns": {
+        "product": "Prodotto",
         "category": "Categoria",
         "brand": "Marca",
         "description": "Descrizione",
@@ -440,14 +605,12 @@
       "columns": {
         "date": "Data",
         "customer": "Cliente",
-        "number": "Numero/Anno",
+        "number": "Numero",
         "amount": "Importo",
         "status": "Stato"
       },
       "items": {
-        "number": "Numero",
-        "description": "Descrizione",
-        "cost": "Costo",
+        "cost": "Acquisto",
         "saleDate": "Venduto il",
         "price": "Prezzo",
         "margin": "Margine",
@@ -459,8 +622,9 @@
   "condition": {
     "new": "Nuovo",
     "used": "Usato",
-    "filter": "Filtro condizione",
-    "column": "Condizione"
+    "newIcon": "pi pi-star",
+    "usedIcon": "pi pi-history",
+    "column": "Stato"
   },
   "apiErrors": {
     "PRODUCT_NOT_FOUND": "Prodotto non trovato.",
@@ -469,15 +633,22 @@
     "CATEGORY_NOT_FOUND": "Categoria non trovata.",
     "BRAND_NOT_FOUND": "Marca non trovata.",
     "LEDGER_ENTRY_NOT_FOUND": "Voce del brogliaccio non trovata.",
+    "LEDGER_ENTRY_NOT_ARCHIVED": "Per eliminare definitivamente la riga del brogliaccio eliminala prima.",
+    "LEDGER_ENTRY_NOT_PENDING": "La riga del brogliaccio non è in bozza.",
+    "LEDGER_ENTRY_NOT_EDITABLE": "La riga del brogliaccio è eliminata: ripristinala per modificarla.",
     "INVOICE_NOT_FOUND": "Fattura non trovata.",
     "PURCHASE_ITEM_NOT_FOUND": "Prodotto della fattura non trovato.",
     "PRODUCT_STOCK_NOT_ENOUGH": "Giacenza insufficiente per la quantità richiesta.",
+    "STOCK_ADJUSTMENT_NO_CHANGE": "La quantità contata coincide con la giacenza: nessuna rettifica da registrare.",
     "INVOICE_NUMBER_ALREADY_EXISTS": "Esiste già una fattura con questo numero per il fornitore selezionato.",
     "PRODUCT_ALREADY_IN_INVOICE": "Il prodotto è già presente in questa fattura.",
     "PURCHASE_ITEM_NOT_IN_INVOICE": "Il prodotto non appartiene a questa fattura.",
     "INVOICE_NOT_EDITABLE": "La fattura non è modificabile: le fatture confermate possono essere modificate solo da un admin, quelle archiviate mai.",
     "INVOICE_ARCHIVED": "Una fattura archiviata non può essere completata.",
     "CUSTOMER_NOT_FOUND": "Cliente non trovato.",
+    "CUSTOMER_ARCHIVED": "Il cliente è eliminato: ripristinalo per usarlo.",
+    "CUSTOMER_NOT_EDITABLE": "Il cliente è eliminato: ripristinalo per modificarlo.",
+    "CUSTOMER_NOT_ARCHIVED": "Per eliminare definitivamente il cliente eliminalo prima.",
     "USED_RECEIPT_NOT_FOUND": "Ricevuta non trovata.",
     "USED_RECEIPT_EMPTY": "La ricevuta deve contenere almeno un prodotto.",
     "USED_RECEIPT_NOT_DRAFT": "L'operazione è consentita solo sulle bozze.",
@@ -486,6 +657,9 @@
     "USED_RECEIPT_NOT_PRINTABLE": "La ricevuta si può stampare solo dopo la conferma.",
     "USED_RECEIPT_NOT_ARCHIVABLE": "Gli operatori possono eliminare solo le bozze.",
     "USED_RECEIPT_NOT_ARCHIVED": "La ricevuta deve essere eliminata prima dell'eliminazione definitiva.",
+    "USED_RECEIPT_YEAR_FROZEN": "La data di una ricevuta registrata deve restare nell'anno di registrazione.",
+    "USED_RECEIPT_LEDGER_CHOICE_REQUIRED": "Scegli cosa fare della riga del brogliaccio collegata.",
+    "USED_RECEIPT_LEDGER_ALIGNED": "Il brogliaccio è già allineato alla ricevuta.",
     "USED_RECEIPT_HAS_SALES": "Alcuni prodotti della ricevuta risultano già venduti: non si può eliminare.",
     "PRODUCT_STOCK_WOULD_BE_NEGATIVE": "L'operazione porterebbe la giacenza di un prodotto sotto zero: alcuni pezzi risultano già venduti.",
     "VALIDATION_ERROR": "Dati non validi. Controlla i campi del modulo.",
@@ -527,28 +701,39 @@
       "user": "Utente",
       "entity": "Entità",
       "operation": "Operazione",
-      "from": "Da",
-      "to": "A",
-      "reset": "Azzera filtri",
+      "from": "Filtra da",
+      "to": "Filtra a",
       "all": "Tutte"
     },
     "operations": {
       "CREATE": "Creazione",
       "UPDATE": "Modifica",
-      "DELETE": "Eliminazione"
+      "DELETE": "Eliminazione",
+      "ALIGN": "Allineamento brogliaccio",
+      "IGNORE": "Differenza ignorata"
+    },
+    "operationIcons": {
+      "CREATE": "pi pi-plus",
+      "UPDATE": "pi pi-pencil",
+      "DELETE": "pi pi-trash",
+      "ALIGN": "pi pi-sync",
+      "IGNORE": "pi pi-eye-slash"
     },
     "entities": {
       "Product": "Prodotto",
       "Sale": "Vendita",
+      "StockAdjustment": "Rettifica giacenza",
       "IncomingInvoice": "Fattura",
       "UsedReceipt": "Ricevuta usato",
       "PurchaseItem": "Riga acquisto",
       "LedgerEntry": "Brogliaccio",
       "Supplier": "Fornitore",
       "Brand": "Marca",
-      "Category": "Categoria"
+      "Category": "Categoria",
+      "Customer": "Cliente"
     },
     "fields": {
+      "ledger": "Brogliaccio",
       "description": "Descrizione",
       "price": "Prezzo",
       "code": "Codice",
@@ -556,8 +741,11 @@
       "category": "Categoria",
       "condition": "Condizione",
       "reorderPoint": "Scorta minima",
-      "purchasePrice": "Costo di acquisto",
+      "purchasePrice": "Acquisto",
       "quantity": "Quantità",
+      "previousStock": "Giacenza precedente",
+      "countedStock": "Quantità contata",
+      "reason": "Motivo",
       "vat": "IVA",
       "notes": "Note"
     },

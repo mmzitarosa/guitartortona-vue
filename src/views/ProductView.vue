@@ -1,19 +1,10 @@
 <template>
-  <ProductForm
-    :editable
-    :id
-    @submit="onSubmit"
-    @close="onClose"
-    @edit="onEdit"
-    @delete="onDelete"
-  >
-  </ProductForm>
+  <ProductForm :editable :id @submit="onSubmit" @close="onClose" @edit="onEdit"> </ProductForm>
 </template>
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { useRoles } from '@/composables/useRoles'
-import LedgerEntryForm from '@/components/forms/LedgerEntryForm.vue'
 import router from '@/router'
 import { computed } from 'vue'
 import ProductForm from '@/components/forms/ProductForm.vue'
@@ -46,9 +37,5 @@ const onClose = () => {
 
 const onEdit = () => {
   editable.value = true
-}
-
-const onDelete = () => {
-  router.back()
 }
 </script>

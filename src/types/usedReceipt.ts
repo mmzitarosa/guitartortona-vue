@@ -3,6 +3,27 @@ import type { UsedReceiptProduct } from '@/types/usedReceiptProduct'
 
 export type UsedReceiptStatus = 'DRAFT' | 'PENDING' | 'COMPLETED'
 
+/** Valori di una riga di brogliaccio; la data arriva già formattata (gg/mm/aaaa) */
+export interface LedgerAlignmentValues {
+  date?: string
+  reason?: string
+  amount?: number
+}
+
+/**
+ * Differenza tra la ricevuta registrata e la riga di brogliaccio che ne è nata.
+ * UPDATE: la riga va aggiornata ai valori proposti; ARCHIVE: la ricevuta è eliminata, la riga va eliminata.
+ */
+export interface LedgerAlignment {
+  ledgerEntryId: number
+  action: 'UPDATE' | 'ARCHIVE'
+  current: LedgerAlignmentValues
+  proposed?: LedgerAlignmentValues
+}
+
+/** Cosa fare della riga di brogliaccio: ALIGN la porta ai valori della ricevuta (o la elimina), IGNORE la lascia com'è */
+export type LedgerChoice = 'ALIGN' | 'IGNORE'
+
 export interface UsedReceipt {
   id?: number
   internalCode?: string
@@ -15,12 +36,16 @@ export interface UsedReceipt {
   customer?: Customer
   updateCustomer?: boolean
   items?: UsedReceiptProduct[]
+  ledgerEntryId?: number
+  ledgerEntryArchived?: boolean
+  ledgerAlignment?: LedgerAlignment
 }
 
 export interface UsedReceiptLight {
   id?: number
   date: Date
   customer?: string
+  customerCity?: string
   number?: string
   amount: number
   status: UsedReceiptStatus
@@ -41,26 +66,6 @@ export interface UsedReceiptLightItem {
   margin?: number
   saleVat?: number
   saleReceipt?: string
-}
-
-/** Bozza non eliminata: si può confermare */
-export function canConfirm(receipt: UsedReceipt): boolean {
-  return receipt.status === 'DRAFT' && !receipt.archived
-}
-
-/** Confermata non eliminata: si può registrare (numero) */
-export function canRegister(receipt: UsedReceipt): boolean {
-  return receipt.status === 'PENDING' && !receipt.archived
-}
-
-/** La stampa è possibile dalla conferma in poi */
-export function isPrintable(receipt: UsedReceipt): boolean {
-  return (receipt.status === 'PENDING' || receipt.status === 'COMPLETED') && !receipt.archived
-}
-
-/** Modificabile se non eliminata e (bozza oppure admin) */
-export function isModifiable(receipt: UsedReceipt, isAdmin: boolean): boolean {
-  return !receipt.archived && (receipt.status === 'DRAFT' || isAdmin)
 }
 
 export function receiptAmount(receipt: UsedReceipt): number {

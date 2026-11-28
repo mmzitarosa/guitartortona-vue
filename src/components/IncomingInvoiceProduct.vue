@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { Card } from 'primevue'
-import IncomingInvoiceProductForm from '@/components/forms/incomininvoice/IncomingInvoiceProductForm.vue'
+import IncomingInvoiceProductForm from '@/components/forms/incominginvoice/IncomingInvoiceProductForm.vue'
 import IncomingInvoiceProductsTable from './IncomingInvoiceProductsTable.vue'
 import {
   addProductToInvoice,

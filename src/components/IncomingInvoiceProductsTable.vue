@@ -5,73 +5,112 @@
       dataKey="id"
       rowHover
       selectionMode="single"
+      tableStyle="table-layout: fixed"
+      class="table-dense"
       @rowSelect="onView($event.data)"
     >
       <template #empty>{{ constants.table.empty }}</template>
       <template #loading>{{ constants.table.loading }}</template>
-      <Column header="Categoria" style="min-width: 14rem">
+      <!-- Categoria, marca e descrizione sono i dati principali e stanno in un'unica colonna; sotto
+           l'acquisto unitario compare l'importo (acquisto per quantità), dato secondario. IVA e
+           vendita sono secondarie: sotto md non hanno colonna e stanno in una riga piccola sotto il prodotto -->
+      <Column
+        class="w-[52%] md:w-[30%]"
+        bodyClass="truncate"
+        :header="constants.table.columns.product"
+      >
         <template #body="{ data }">
-          <p v-if="data.product.categoryId">{{ getCategory(data.product.categoryId)?.name }}</p>
+          <p class="truncate text-xs text-muted-color">
+            {{ getCategory(data.product?.categoryId)?.name }}
+          </p>
+          <p class="truncate" v-tooltip.top="productLabel(data.product)" v-tooltip-if-truncated>
+            {{ productLabel(data.product) }}
+          </p>
+          <p class="truncate text-xs text-muted-color md:hidden">
+            {{ secondaryInfo(data) }}
+          </p>
         </template>
       </Column>
-      <Column header="Marca" style="min-width: 14rem">
-        <template #body="{ data }">
-          <p v-if="data.product.brandId">{{ getBrand(data.product.brandId)?.name }}</p>
-        </template>
-      </Column>
-      <Column field="product.description" :header="constants.table.columns.description"></Column>
-      <Column field="quantity" :header="constants.table.columns.quantity"></Column>
 
-      <Column :header="constants.table.columns.purchase">
+      <Column
+        field="quantity"
+        class="w-[14%] md:w-[11%]"
+        bodyStyle="text-align:center"
+        :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+        :header="constants.table.columns.quantityShort"
+      ></Column>
+
+      <Column
+        class="w-[34%] md:w-[25%]"
+        bodyClass="truncate"
+        bodyStyle="text-align:right"
+        :pt="{ columnHeaderContent: { class: 'justify-end' } }"
+        :header="constants.table.columns.purchase"
+      >
         <template #body="{ data }">
           <p v-if="data.purchasePrice">{{ formatCurrency(data.purchasePrice) }}</p>
+          <p
+            v-if="data.quantity && data.purchasePrice"
+            class="truncate text-xs text-muted-color"
+            v-tooltip.top="constants.table.columns.amount"
+          >
+            {{ formatProductAmount(data) }}
+          </p>
         </template>
       </Column>
 
-      <Column :header="constants.table.columns.amount">
-        <template #body="{ data }">
-          <p v-if="data.quantity && data.purchasePrice">{{ formatProductAmount(data) }}</p>
-        </template>
-      </Column>
-
-      <Column :header="constants.table.columns.vat">
+      <Column
+        class="w-[12%]"
+        headerClass="hidden md:table-cell"
+        bodyClass="hidden md:table-cell"
+        bodyStyle="text-align:center"
+        :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+        :header="constants.table.columns.vat"
+      >
         <template #body="{ data }">
           <p v-if="data.vat">{{ data.vat + '%' }}</p>
         </template>
       </Column>
 
-      <Column :header="constants.table.columns.sale">
+      <Column
+        class="w-[22%]"
+        headerClass="hidden md:table-cell"
+        bodyClass="hidden truncate md:table-cell"
+        bodyStyle="text-align:right"
+        :pt="{ columnHeaderContent: { class: 'justify-end' } }"
+        :header="constants.table.columns.sale"
+      >
         <template #body="{ data }">
-          <p v-if="data.product && data.product.price">{{ formatCurrency(data.product.price) }}</p>
+          <p v-if="data.product?.price">{{ formatCurrency(data.product.price) }}</p>
         </template>
       </Column>
-
-      <ColumnGroup type="footer">
-        <Row>
-          <Column :colspan="9" />
-        </Row>
-        <Row>
-          <Column :colspan="2" />
-          <Column :footer="constants.table.footer.total" />
-          <Column :footer="totalQuantityFormatted" />
-          <Column :footer="constants.table.footer.vatExcluded" />
-          <Column :footer="totalPurchasePriceFormatted" />
-          <Column :colspan="3" />
-        </Row>
-        <Row>
-          <Column :colspan="4" />
-          <Column :footer="constants.table.footer.vatIncluded" />
-          <Column :footer="totalAmountFormatted" />
-          <Column :colspan="3" />
-        </Row>
-      </ColumnGroup>
     </DataTable>
+
+    <!-- I totali stanno fuori dalla tabella ma sotto le sue colonne: stesse larghezze e stesso padding.
+         L'IVA inclusa non ha colonna e va su una riga a parte -->
+    <dl class="mt-2 text-sm">
+      <div class="flex px-2 py-1">
+        <dt class="w-[52%] md:w-[30%]">
+          {{ constants.table.footer.total }} {{ constants.table.footer.vatExcluded }}
+        </dt>
+        <dd class="w-[14%] text-center tabular-nums md:w-[11%]">{{ totalQuantityFormatted }}</dd>
+        <dd class="w-[34%] text-right tabular-nums md:w-[25%]">
+          {{ totalPurchasePriceFormatted }}
+        </dd>
+      </div>
+      <div class="flex px-2 py-1">
+        <dt class="w-[66%] md:w-[41%]">
+          {{ constants.table.footer.total }} {{ constants.table.footer.vatIncluded }}
+        </dt>
+        <dd class="w-[34%] text-right tabular-nums md:w-[25%]">{{ totalAmountFormatted }}</dd>
+      </div>
+    </dl>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Column, DataTable, ColumnGroup, Row } from 'primevue'
+import { Column, DataTable } from 'primevue'
 import type { IncomingInvoice } from '@/types/incomingInvoice'
 import type { IncomingInvoiceProductLight } from '@/types/incomingInvoiceProduct'
 import { useIncomingInvoiceProductsTable } from '@/composables/useIncomingInvoiceProductsTable'
@@ -107,6 +146,17 @@ const {
   formatCurrency,
   formatProductAmount,
 } = useIncomingInvoiceProductsTable(computed(() => props.invoice))
+
+const productLabel = (product: IncomingInvoiceProductLight['product']): string =>
+  [getBrand(product?.brandId)?.name, product?.description].filter(Boolean).join(' · ')
+
+const secondaryInfo = (data: IncomingInvoiceProductLight): string =>
+  [
+    data.vat && `${constants.table.columns.vat} ${data.vat}%`,
+    data.product?.price && `${constants.table.columns.sale} ${formatCurrency(data.product.price)}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 const onView = (product: IncomingInvoiceProductLight) => {
   emit('view', product)

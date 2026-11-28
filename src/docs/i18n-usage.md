@@ -54,7 +54,6 @@ Le traduzioni sono organizzate per tipo di valore, eliminando i duplicati:
 ### Esempio di utilizzo
 
 ```vue
-
 <template>
   <div>
     <h1>{{ constants.card.title }}</h1>
@@ -65,10 +64,10 @@ Le traduzioni sono organizzate per tipo di valore, eliminando i duplicati:
 </template>
 
 <script setup lang="ts">
-  import { useLedgerConstants, useLayoutConstants } from '@/utils/i18nConstants'
+import { useLedgerConstants, useLayoutConstants } from '@/utils/i18nConstants'
 
-  const constants = useLedgerConstants()
-  const layoutConstants = useLayoutConstants()
+const constants = useLedgerConstants()
+const layoutConstants = useLayoutConstants()
 </script>
 ```
 

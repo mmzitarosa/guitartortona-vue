@@ -4,7 +4,7 @@
       <div>
         <!-- Campi: data e scontrino, poi quantità, prezzo e IVA, poi note -->
         <div class="flex-1 min-w-[18rem] grid gap-4">
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
+          <div class="grid grid-cols-2 gap-4">
             <InputDateField
               v-model="model.date"
               inputId="date"
@@ -19,7 +19,8 @@
             />
           </div>
 
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
+          <!-- Da telefono quantità e IVA stanno affiancate e il prezzo occupa tutta la riga -->
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <InputNumberField
               v-model="model.quantity"
               inputId="quantity"
@@ -35,6 +36,7 @@
               inputId="price"
               :label="constants.price.label"
               :readonly
+              class="col-span-2 order-last sm:order-none sm:col-span-1"
             />
             <VatRateField
               input-id="vat"

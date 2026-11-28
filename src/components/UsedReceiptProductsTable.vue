@@ -5,61 +5,92 @@
       dataKey="id"
       rowHover
       selectionMode="single"
+      tableStyle="table-layout: fixed"
+      class="table-dense"
       @rowSelect="onView($event.data)"
     >
       <template #empty>{{ constants.empty }}</template>
-      <!-- Numero/Anno Lettera: assegnato alla registrazione -->
-      <Column v-if="registered" :header="constants.columns.number">
+      <!-- Le colonne sono le stesse a ogni larghezza. Categoria, marca e descrizione sono i dati
+           principali e stanno in un'unica colonna; il numero (Numero/Anno Lettera) è assegnato
+           alla registrazione -->
+      <Column
+        v-if="registered"
+        class="w-[22%] md:w-[12%]"
+        bodyClass="truncate"
+        :header="constants.columns.number"
+      >
         <template #body="{ data }">
           <p>{{ data.reference }}</p>
         </template>
       </Column>
 
-      <Column :header="constants.columns.category" style="min-width: 14rem">
+      <Column
+        :class="registered ? 'w-[48%] md:w-[44%]' : 'w-[70%] md:w-[56%]'"
+        bodyClass="truncate"
+        :header="constants.columns.product"
+      >
         <template #body="{ data }">
-          <p v-if="data.product?.categoryId">{{ getCategory(data.product.categoryId)?.name }}</p>
+          <p class="truncate text-xs text-muted-color">
+            {{ getCategory(data.product?.categoryId)?.name }}
+          </p>
+          <p class="truncate" v-tooltip.top="productLabel(data)" v-tooltip-if-truncated>
+            {{ productLabel(data) }}
+          </p>
+          <!-- IVA e vendita sono secondarie: sotto md non hanno colonna -->
+          <p class="truncate text-xs text-muted-color md:hidden">{{ secondaryInfo(data) }}</p>
         </template>
       </Column>
-      <Column :header="constants.columns.brand" style="min-width: 14rem">
-        <template #body="{ data }">
-          <p v-if="data.product?.brandId">{{ getBrand(data.product.brandId)?.name }}</p>
-        </template>
-      </Column>
-      <Column field="product.description" :header="constants.columns.description"></Column>
 
-      <Column :header="constants.columns.amount">
+      <Column
+        class="w-[30%] md:w-[18%]"
+        bodyClass="truncate"
+        bodyStyle="text-align:right"
+        :pt="{ columnHeaderContent: { class: 'justify-end' } }"
+        :header="constants.columns.amount"
+      >
         <template #body="{ data }">
           <p v-if="data.purchasePrice">{{ formatCurrency(data.purchasePrice) }}</p>
         </template>
       </Column>
 
-      <Column :header="constants.columns.vat">
+      <Column
+        class="w-[10%]"
+        headerClass="hidden md:table-cell"
+        bodyClass="hidden md:table-cell"
+        bodyStyle="text-align:center"
+        :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+        :header="constants.columns.vat"
+      >
         <template #body="{ data }">
           <p>{{ (data.vat ?? 0) + '%' }}</p>
         </template>
       </Column>
 
-      <Column :header="constants.columns.sale">
+      <Column
+        class="w-[16%]"
+        headerClass="hidden md:table-cell"
+        bodyClass="hidden truncate md:table-cell"
+        bodyStyle="text-align:right"
+        :pt="{ columnHeaderContent: { class: 'justify-end' } }"
+        :header="constants.columns.sale"
+      >
         <template #body="{ data }">
           <p v-if="data.product?.price">{{ formatCurrency(data.product.price) }}</p>
         </template>
       </Column>
-
-      <ColumnGroup type="footer">
-        <Row>
-          <Column :colspan="registered ? 3 : 2" />
-          <Column :footer="constants.total" />
-          <Column :footer="formatCurrency(total)" />
-          <Column :colspan="2" />
-        </Row>
-      </ColumnGroup>
     </DataTable>
+
+    <!-- Il totale sta fuori dalla tabella ma sotto la colonna dell'importo: stesse larghezze e padding -->
+    <dl class="mt-2 flex px-2 py-1 text-sm">
+      <dt class="w-[70%] md:w-[56%]">{{ constants.total }}</dt>
+      <dd class="w-[30%] text-right tabular-nums md:w-[18%]">{{ formatCurrency(total) }}</dd>
+    </dl>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Column, ColumnGroup, DataTable, Row } from 'primevue'
+import { Column, DataTable } from 'primevue'
 import type { UsedReceipt } from '@/types/usedReceipt'
 import { receiptAmount } from '@/types/usedReceipt'
 import type { UsedReceiptProductLight } from '@/types/usedReceiptProduct'
@@ -88,6 +119,17 @@ const total = computed(() => receiptAmount(props.receipt))
 
 // Dopo la registrazione i prodotti hanno il riferimento Numero/Anno Lettera
 const registered = computed(() => props.receipt.status === 'COMPLETED')
+
+const productLabel = (item: UsedReceiptProductLight): string =>
+  [getBrand(item.product?.brandId)?.name, item.product?.description].filter(Boolean).join(' · ')
+
+const secondaryInfo = (item: UsedReceiptProductLight): string =>
+  [
+    `${constants.columns.vat} ${item.vat ?? 0}%`,
+    item.product?.price && `${constants.columns.sale} ${formatCurrency(item.product.price)}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 const onView = (product: UsedReceiptProductLight) => emit('view', product)
 </script>

@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 @import 'tailwindcss-primeui';
 
+/* Tabelle dense (brogliaccio, registro modifiche): meno padding orizzontale per far stare tutte le colonne */
+.table-dense .p-datatable-thead > tr > th,
+.table-dense .p-datatable-tbody > tr > td {
+  padding-inline: 0.5rem;
+}
+
 .p-floatlabel:has(input.p-filled.p-invalid) label {
   color: #dc2626;
 }
@@ -25,4 +31,9 @@
 .p-togglebutton:disabled:not(.p-togglebutton-checked):hover {
   background: var(--p-togglebutton-hover-background);
   color: var(--p-togglebutton-hover-color);
+}
+
+/* Tutte le etichette (Tag) sono in maiuscolo, indipendentemente dal testo tradotto */
+.p-tag {
+  text-transform: uppercase;
 }

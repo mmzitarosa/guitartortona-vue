@@ -4,14 +4,15 @@ import { getNestedValue } from '@/utils/object'
 
 export interface UseOriginalDataOptions<T> {
   initialValue?: T
-  fieldMappings: FieldMapping<T>[]
+  fieldMappings: FieldMapping[]
 }
 
 export interface FieldChange {
   field: string
-  oldValue: any
-  newValue: any
+  oldValue: unknown
+  newValue: unknown
   ignore: boolean
+  isNew?: boolean
 }
 
 export function useOriginalData<T extends { id?: number }>(options: UseOriginalDataOptions<T>) {
@@ -26,7 +27,7 @@ export function useOriginalData<T extends { id?: number }>(options: UseOriginalD
 
   const isExistingItem = computed(() => !!item.value.id)
 
-  const computeFieldChange = (mapping: FieldMapping<T>): FieldChange | null => {
+  const computeFieldChange = (mapping: FieldMapping): FieldChange | null => {
     const { key, label: fieldLabel, labeler, defaultValue } = mapping
 
     const oldRaw = getNestedValue(original.value, key)
@@ -39,7 +40,13 @@ export function useOriginalData<T extends { id?: number }>(options: UseOriginalD
     const hasChanged = oldValue !== newValue
 
     if (isUnchangedDefault || hasChanged) {
-      return { field: fieldLabel, oldValue, newValue, ignore: isUnchangedDefault }
+      return {
+        field: fieldLabel,
+        oldValue,
+        newValue,
+        ignore: isUnchangedDefault,
+        isNew: !isExistingItem.value,
+      }
     }
     return null
   }

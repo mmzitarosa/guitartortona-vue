@@ -2,54 +2,52 @@
   <Card class="min-w-0">
     <template #title>{{ t('audit.title') }}</template>
     <template #content>
-      <form class="flex flex-wrap items-end gap-3 mb-4" @submit.prevent="onSearch">
-        <div class="flex flex-col gap-1 grow sm:grow-0">
-          <label for="audit-user" class="text-sm">{{ t('audit.filters.user') }}</label>
-          <InputText id="audit-user" v-model="form.username" />
-        </div>
-        <div class="flex flex-col gap-1 grow sm:grow-0">
-          <label for="audit-entity" class="text-sm">{{ t('audit.filters.entity') }}</label>
-          <Select
-            inputId="audit-entity"
-            v-model="form.entityType"
-            :options="entityOptions"
-            optionLabel="label"
-            optionValue="value"
-            showClear
-            :placeholder="t('audit.filters.all')"
-          />
-        </div>
-        <div class="flex flex-col gap-1 grow sm:grow-0">
-          <label for="audit-operation" class="text-sm">{{ t('audit.filters.operation') }}</label>
-          <Select
-            inputId="audit-operation"
+      <ListFilterBar :hasFilters class="mb-4" @clear="onReset">
+        <InputTextField
+          v-model="form.username"
+          inputId="audit-user"
+          :label="t('audit.filters.user')"
+          class="w-full md:w-48"
+        />
+        <SelectField
+          v-model="form.entityType"
+          inputId="audit-entity"
+          :options="entityOptions"
+          optionValue="value"
+          optionLabel="label"
+          showClear
+          :label="t('audit.filters.entity')"
+          class="w-full md:w-56"
+        />
+        <InputDateField
+          v-model="form.from"
+          inputId="audit-from"
+          :label="t('audit.filters.from')"
+          clearable
+          class="w-full md:w-56"
+        />
+        <InputDateField
+          v-model="form.to"
+          inputId="audit-to"
+          :label="t('audit.filters.to')"
+          clearable
+          class="w-full md:w-56"
+        />
+        <template #state>
+          <SelectField
             v-model="form.operation"
+            inputId="audit-operation"
             :options="operationOptions"
-            optionLabel="label"
             optionValue="value"
+            optionLabel="label"
             showClear
-            :placeholder="t('audit.filters.all')"
+            :label="t('audit.filters.operation')"
+            :optionSeverity="(option) => severity(option.value)"
+            :optionIcon="(option) => t(`audit.operationIcons.${option.value}`)"
+            class="w-full md:w-56"
           />
-        </div>
-        <div class="flex flex-col gap-1 grow sm:grow-0">
-          <label for="audit-from" class="text-sm">{{ t('audit.filters.from') }}</label>
-          <DatePicker inputId="audit-from" v-model="form.from" dateFormat="dd/mm/yy" showIcon />
-        </div>
-        <div class="flex flex-col gap-1 grow sm:grow-0">
-          <label for="audit-to" class="text-sm">{{ t('audit.filters.to') }}</label>
-          <DatePicker inputId="audit-to" v-model="form.to" dateFormat="dd/mm/yy" showIcon />
-        </div>
-        <div class="flex gap-2">
-          <Button type="submit" icon="pi pi-search" :aria-label="t('audit.filters.user')" />
-          <Button
-            type="button"
-            icon="pi pi-filter-slash"
-            severity="secondary"
-            :label="t('audit.filters.reset')"
-            @click="onReset"
-          />
-        </div>
-      </form>
+        </template>
+      </ListFilterBar>
 
       <DataTable
         :value="rows"
@@ -61,41 +59,106 @@
         :rowsPerPageOptions="[15, 30, 50]"
         :loading
         rowHover
-        scrollable
+        tableStyle="table-layout: fixed"
+        class="table-dense"
         dataKey="id"
         selectionMode="single"
         @page="onPage"
         @rowSelect="(e: { data: AuditLog }) => (selected = e.data)"
       >
         <template #empty>{{ t('audit.empty') }}</template>
-        <Column field="date" :header="t('audit.columns.date')">
-          <template #body="{ data }">{{ formatDateTime(data.date) }}</template>
-        </Column>
-        <Column field="username" :header="t('audit.columns.user')" />
-        <Column :header="t('audit.columns.entity')">
-          <template #body="{ data }">
-            {{ entityLabel(data.entityType) }} #{{ data.entityId }}
-          </template>
-        </Column>
-        <Column :header="t('audit.columns.operation')">
-          <template #body="{ data }">
-            <Tag
-              :value="t(`audit.operations.${data.operation}`)"
-              :severity="severity(data.operation)"
+        <!-- Data, campo e valore nuovo sono i dati che interessano: hanno più spazio e peso.
+             Utente e operazione sono contesto e stanno in colonne più compatte -->
+        <Column class="w-[31%] md:w-[13%]">
+          <template #header>
+            <FilterColumnHeader
+              :label="t('audit.columns.date')"
+              :active="!!(form.from || form.to)"
+              @clear="((form.from = undefined), (form.to = undefined))"
             />
           </template>
-        </Column>
-        <Column :header="t('audit.columns.field')">
-          <template #body="{ data }">{{ data.field ? fieldLabel(data.field) : '' }}</template>
-        </Column>
-        <Column :header="t('audit.columns.oldValue')">
           <template #body="{ data }">
-            <span class="block max-w-60 truncate">{{ data.field ? data.oldValue : '' }}</span>
+            <p class="truncate">{{ formatDate(new Date(data.date)) }}</p>
+            <p class="truncate text-xs text-muted-color">{{ formatTime(data.date) }}</p>
           </template>
         </Column>
-        <Column :header="t('audit.columns.newValue')">
+        <Column class="w-[55%] md:w-[17%]">
+          <template #header>
+            <FilterColumnHeader
+              :label="`${t('audit.columns.entity')} / ${t('audit.columns.user').toLowerCase()}`"
+              :active="!!(form.entityType || form.username)"
+              @clear="((form.entityType = undefined), (form.username = undefined))"
+            />
+          </template>
           <template #body="{ data }">
-            <span class="block max-w-60 truncate">{{ data.field ? data.newValue : '' }}</span>
+            <RouterLink
+              v-if="entityRoute(data)"
+              :to="entityRoute(data)!"
+              class="block truncate text-primary hover:underline"
+              @click.stop
+            >
+              {{ entityLabel(data.entityType) }} #{{ data.entityId }}
+            </RouterLink>
+            <p v-else class="truncate">{{ entityLabel(data.entityType) }} #{{ data.entityId }}</p>
+            <p class="truncate text-xs text-muted-color">{{ data.username }}</p>
+            <!-- Sotto md campo e valori non hanno colonna propria: stanno sotto utente, nell'ordine della tabella larga -->
+            <p v-if="data.field" class="truncate text-xs text-muted-color md:hidden">
+              {{ fieldLabel(data.field) }}: {{ data.oldValue }} → {{ data.newValue }}
+            </p>
+          </template>
+        </Column>
+        <Column
+          class="w-[17%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="t('audit.columns.field')"
+        >
+          <template #body="{ data }">
+            <span class="line-clamp-2 break-words font-medium">
+              {{ data.field ? fieldLabel(data.field) : '' }}
+            </span>
+          </template>
+        </Column>
+        <Column
+          class="w-[19%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="t('audit.columns.oldValue')"
+        >
+          <template #body="{ data }">
+            <span class="line-clamp-2 break-words text-muted-color">
+              {{ data.field ? data.oldValue : '' }}
+            </span>
+          </template>
+        </Column>
+        <Column
+          class="w-[22%] xl:w-[20%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="t('audit.columns.newValue')"
+        >
+          <template #body="{ data }">
+            <span class="line-clamp-2 break-words font-medium">
+              {{ data.field ? data.newValue : '' }}
+            </span>
+          </template>
+        </Column>
+        <Column class="w-[14%] md:w-[12%] xl:w-[14%]" bodyStyle="text-align:center">
+          <template #header>
+            <FilterColumnHeader
+              :label="t('audit.columns.operation')"
+              :active="!!form.operation"
+              labelClass="hidden xl:inline"
+              centered
+              @clear="form.operation = undefined"
+            />
+          </template>
+          <template #body="{ data }">
+            <IconTag
+              :label="t(`audit.operations.${data.operation}`)"
+              :icon="t(`audit.operationIcons.${data.operation}`)"
+              :severity="severity(data.operation)"
+            />
           </template>
         </Column>
       </DataTable>
@@ -115,7 +178,16 @@
       <dt class="text-muted-color">{{ t('audit.columns.user') }}</dt>
       <dd>{{ selected.username }}</dd>
       <dt class="text-muted-color">{{ t('audit.columns.entity') }}</dt>
-      <dd>{{ entityLabel(selected.entityType) }} #{{ selected.entityId }}</dd>
+      <dd>
+        <RouterLink
+          v-if="entityRoute(selected)"
+          :to="entityRoute(selected)!"
+          class="text-primary hover:underline"
+        >
+          {{ entityLabel(selected.entityType) }} #{{ selected.entityId }}
+        </RouterLink>
+        <template v-else>{{ entityLabel(selected.entityType) }} #{{ selected.entityId }}</template>
+      </dd>
       <dt class="text-muted-color">{{ t('audit.columns.operation') }}</dt>
       <dd>{{ t(`audit.operations.${selected.operation}`) }}</dd>
       <template v-if="selected.field">
@@ -131,19 +203,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  Button,
-  Card,
-  Column,
-  DataTable,
-  DatePicker,
-  Dialog,
-  InputText,
-  Select,
-  Tag,
-} from 'primevue'
+import { Card, Column, DataTable, Dialog } from 'primevue'
+import IconTag from '@/components/layout/IconTag.vue'
+import FilterColumnHeader from '@/components/layout/FilterColumnHeader.vue'
+import InputDateField from '@/components/layout/fields/InputDateField.vue'
+import InputTextField from '@/components/layout/fields/InputTextField.vue'
+import SelectField from '@/components/layout/fields/SelectField.vue'
+import ListFilterBar from '@/components/layout/ListFilterBar.vue'
 import { getAuditLog } from '@/services/api/auditService'
 import { useErrorHandler } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/dateUtils'
@@ -160,10 +228,11 @@ const ENTITIES = [
   'PurchaseItem',
   'LedgerEntry',
   'Supplier',
+  'Customer',
   'Brand',
   'Category',
 ]
-const OPERATIONS = ['CREATE', 'UPDATE', 'DELETE']
+const OPERATIONS = ['CREATE', 'UPDATE', 'DELETE', 'ALIGN', 'IGNORE']
 
 const entityOptions = computed(() => ENTITIES.map((e) => ({ value: e, label: entityLabel(e) })))
 const operationOptions = computed(() =>
@@ -171,13 +240,14 @@ const operationOptions = computed(() =>
 )
 
 const emptyForm = () => ({
-  username: '',
-  entityType: null as string | null,
-  operation: null as string | null,
-  from: null as Date | null,
-  to: null as Date | null,
+  username: undefined as string | undefined,
+  entityType: undefined as string | undefined,
+  operation: undefined as string | undefined,
+  from: undefined as Date | undefined,
+  to: undefined as Date | undefined,
 })
 const form = reactive(emptyForm())
+const hasFilters = computed(() => Object.values(form).some((value) => !!value))
 
 const rows = ref<AuditLog[]>([])
 const total = ref(0)
@@ -188,14 +258,32 @@ const selected = ref<AuditLog | null>(null)
 
 const entityLabel = (type: string) =>
   te(`audit.entities.${type}`) ? t(`audit.entities.${type}`) : type
+// Pagina di dettaglio dell'entità; l'eliminazione definitiva non ha più un documento da aprire
+const ENTITY_ROUTES: Record<string, string> = {
+  Product: 'product',
+  IncomingInvoice: 'incomingInvoice',
+  UsedReceipt: 'usedReceipt',
+  LedgerEntry: 'ledgerEntry',
+}
+const entityRoute = (log: AuditLog) => {
+  const name = ENTITY_ROUTES[log.entityType]
+  return name && log.operation !== 'DELETE'
+    ? { name, params: { id: log.entityId }, query: { editable: 'false' } }
+    : null
+}
 const fieldLabel = (field: string) =>
   te(`audit.fields.${field}`) ? t(`audit.fields.${field}`) : field
-const severity = (op: string) => (op === 'CREATE' ? 'success' : op === 'DELETE' ? 'danger' : 'info')
-
-const formatDateTime = (value: string) => {
-  const d = new Date(value)
-  return `${formatDate(d)} ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`
+const SEVERITIES: Record<string, string> = {
+  CREATE: 'success',
+  DELETE: 'danger',
+  ALIGN: 'warn',
+  IGNORE: 'secondary',
 }
+const severity = (op: string) => SEVERITIES[op] ?? 'info'
+
+const formatTime = (value: string) =>
+  new Date(value).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+const formatDateTime = (value: string) => `${formatDate(new Date(value))} ${formatTime(value)}`
 
 // Le istantanee di creazione/eliminazione sono JSON: le mostro indentate
 const pretty = (value?: string) => {
@@ -211,9 +299,9 @@ const load = async () => {
   loading.value = true
   try {
     const result = await getAuditLog({
-      username: form.username.trim() || undefined,
-      entityType: form.entityType ?? undefined,
-      operation: form.operation ?? undefined,
+      username: form.username?.trim() || undefined,
+      entityType: form.entityType,
+      operation: form.operation,
       from: formatDate(form.from ?? undefined, '-')
         ?.split('-')
         .reverse()
@@ -239,10 +327,14 @@ const onSearch = () => {
   load()
 }
 
-const onReset = () => {
-  Object.assign(form, emptyForm())
-  onSearch()
-}
+const onReset = () => Object.assign(form, emptyForm())
+
+// Ricerca automatica al variare dei filtri (con attesa mentre si digita l'utente)
+let timer: ReturnType<typeof setTimeout> | undefined
+watch(form, () => {
+  clearTimeout(timer)
+  timer = setTimeout(onSearch, 300)
+})
 
 const onPage = (event: { page: number; rows: number }) => {
   page.value = event.page

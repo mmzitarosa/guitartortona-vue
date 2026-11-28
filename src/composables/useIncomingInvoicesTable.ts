@@ -1,7 +1,10 @@
 import { computed, ref } from 'vue'
 import type { IncomingInvoiceLight } from '@/types/incomingInvoice'
 import { useRoles } from '@/composables/useRoles'
-import { getAllIncomingInvoices, getArchivedIncomingInvoices } from '@/services/api/incomingInvoiceService'
+import {
+  getAllIncomingInvoices,
+  getArchivedIncomingInvoices,
+} from '@/services/api/incomingInvoiceService'
 
 export const useIncomingInvoicesTable = () => {
   const incomingInvoices = ref<IncomingInvoiceLight[]>([])

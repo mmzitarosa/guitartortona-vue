@@ -1,6 +1,19 @@
 <template>
   <Card>
-    <template #title>{{ constants.card.title }}</template>
+    <template #title>
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <span>{{ existingItem ? constants.card.titleExisting : constants.card.title }}</span>
+        <Button
+          v-if="model.ledgerEntryId && canEdit"
+          type="button"
+          size="small"
+          text
+          icon="pi pi-book"
+          :label="constants.ledgerAlignment.openLedger"
+          @click="emit('openLedger')"
+        />
+      </div>
+    </template>
     <template #subtitle>{{ constants.card.subtitle }}</template>
     <template #content>
       <ProgressBar
@@ -10,6 +23,25 @@
 
       <Message v-if="model.archived" severity="warn" icon="pi pi-trash" class="mt-4">
         {{ constants.archived.message }}
+      </Message>
+
+      <!-- Ricevuta registrata: riga di brogliaccio collegata e differenze da gestire (solo admin) -->
+      <Message
+        v-if="model.ledgerAlignment"
+        severity="warn"
+        icon="pi pi-exclamation-triangle"
+        class="mt-4"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span>{{ constants.ledgerAlignment.notice[model.ledgerAlignment.action] }}</span>
+          <Button
+            type="button"
+            link
+            class="!p-0 underline"
+            :label="constants.ledgerAlignment.review"
+            @click="emit('reviewLedger')"
+          />
+        </div>
       </Message>
 
       <div class="grid gap-4 w-full mt-6">
@@ -70,6 +102,8 @@
             inputId="date"
             :label="constants.date.label"
             :readonly
+            :minDate="frozenYear ? new Date(frozenYear, 0, 1) : undefined"
+            :maxDate="frozenYear ? new Date(frozenYear, 11, 31) : undefined"
             :validation="validation.fields.date"
           />
         </div>
@@ -145,9 +179,9 @@
 
         <!-- Bottoni di destra -->
         <div class="flex flex-wrap justify-end gap-2">
-          <!-- Tasto Elimina (archivia) - Modifica: operatore solo bozze, admin sempre -->
+          <!-- Tasto Elimina (archivia) - Visualizzazione e modifica, secondo stato e ruolo -->
           <Button
-            v-if="canArchive"
+            v-if="existingItem && permissions.archive"
             type="button"
             rounded
             text
@@ -157,27 +191,38 @@
           />
 
           <!-- Ricevuta eliminata: solo admin, ripristino ed eliminazione definitiva -->
-          <template v-if="model.archived && canDelete">
-            <Button
-              type="button"
-              text
-              severity="danger"
-              :label="constants.hardDelete.label"
-              icon="pi pi-times-circle"
-              @click="emit('hardDelete')"
-            />
-            <Button
-              type="button"
-              outlined
-              :label="constants.restore.label"
-              icon="pi pi-replay"
-              @click="emit('restore')"
-            />
-          </template>
+          <Button
+            v-if="permissions.hardDelete"
+            type="button"
+            text
+            severity="danger"
+            :label="constants.hardDelete.label"
+            icon="pi pi-times-circle"
+            @click="emit('hardDelete')"
+          />
+          <Button
+            v-if="permissions.restore"
+            type="button"
+            outlined
+            :label="constants.restore.label"
+            icon="pi pi-replay"
+            @click="emit('restore')"
+          />
+
+          <!-- Tasto Edit - Visualizzazione  -->
+          <Button
+            v-if="readonly && existingItem && permissions.edit"
+            type="button"
+            rounded
+            text
+            icon="pi pi-pen-to-square"
+            severity="secondary"
+            @click="emit('edit')"
+          />
 
           <!-- Tasto Stampa - dalla conferma in poi -->
           <Button
-            v-if="existingItem && isPrintable(model) && !dirty"
+            v-if="existingItem && permissions.print && !dirty"
             type="button"
             rounded
             text
@@ -186,17 +231,6 @@
             :aria-label="constants.print.receipt"
             v-tooltip.top="constants.print.receipt"
             @click="printDialog = true"
-          />
-
-          <!-- Tasto Edit - Visualizzazione  -->
-          <Button
-            v-if="readonly && existingItem && isModifiable(model, isAdmin)"
-            type="button"
-            rounded
-            text
-            icon="pi pi-pen-to-square"
-            severity="secondary"
-            @click="emit('edit')"
           />
 
           <!-- Tasto Aggiungi - Inserimento  -->
@@ -219,7 +253,7 @@
 
           <!-- Bozza: Conferma (passa in attesa di registrazione) -->
           <Button
-            v-else-if="canConfirm(model)"
+            v-else-if="permissions.confirm"
             type="button"
             outlined
             :disabled="!model.items?.length"
@@ -230,7 +264,7 @@
 
           <!-- Confermata: Registra (assegna numero) -->
           <Button
-            v-else-if="canRegister(model)"
+            v-else-if="permissions.register"
             type="button"
             outlined
             :label="constants.register.label"
@@ -258,7 +292,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import Card from 'primevue/card'
 import { Button, Message, ProgressBar } from 'primevue'
 import type { UsedReceipt } from '@/types/usedReceipt'
-import { canConfirm, canRegister, isModifiable, isPrintable } from '@/types/usedReceipt'
 import { type CustomerOption, type Customer, toCustomerDTO, withFullName } from '@/types/customer'
 import ChangesDialog from '@/components/layout/ChangesDialog.vue'
 import InputDateField from '@/components/layout/fields/InputDateField.vue'
@@ -294,7 +327,7 @@ const props = withDefaults(defineProps<UsedReceiptFormProps>(), {
   loading: false,
 })
 
-const { canDelete, canEdit, isAdmin } = useRoles()
+const { receiptPermissions, canEdit } = useRoles()
 const confirmDialog = useConfirmDialog()
 
 const emit = defineEmits<{
@@ -307,19 +340,22 @@ const emit = defineEmits<{
   restore: []
   hardDelete: []
   reset: []
+  reviewLedger: []
+  openLedger: []
 }>()
 const model = defineModel<UsedReceipt>({ required: true })
 
 const { options: customerOptions, loading: customersLoading, loadCustomers } = useCustomers()
 
-const readonly = computed(() => !props.editable || !!model.value.archived)
+const permissions = computed(() => receiptPermissions(model.value))
 
-const canArchive = computed(
-  () =>
-    props.existingItem &&
-    !readonly.value &&
-    (canDelete || (canEdit && model.value.status === 'DRAFT')),
-)
+// Anno e numero nascono alla registrazione ("n/aa"): la data si può cambiare solo dentro quell'anno
+const frozenYear = computed(() => {
+  const suffix = model.value.number?.split('/')[1]
+  return suffix ? 2000 + Number(suffix) : undefined
+})
+
+const readonly = computed(() => !props.editable || (props.existingItem && !permissions.value.edit))
 
 // Il cliente è una copia dei dati sulla ricevuta; scegliere dall'anagrafica non la modifica
 const customerModel = computed({

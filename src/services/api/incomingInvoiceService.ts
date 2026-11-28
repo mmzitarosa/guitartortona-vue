@@ -3,13 +3,18 @@ import type { IncomingInvoice, IncomingInvoiceLight } from '@/types/incomingInvo
 import type { IncomingInvoiceProduct } from '@/types/incomingInvoiceProduct'
 import { formatDate, parseDate } from '@/utils/dateUtils'
 
-const fromDTO = (dto: any): IncomingInvoice => ({ ...dto, date: parseDate(dto.date) })
+type IncomingInvoiceDTO = Omit<IncomingInvoice, 'date'> & { date?: string }
+
+const fromDTO = (dto: IncomingInvoiceDTO): IncomingInvoice => ({
+  ...dto,
+  date: parseDate(dto.date),
+})
 
 //Create
 export async function createIncomingInvoice(
   incomingInvoice: IncomingInvoice,
 ): Promise<IncomingInvoice> {
-  const { data } = await apiClient.post<IncomingInvoice>('/incomingInvoice', {
+  const { data } = await apiClient.post<IncomingInvoiceDTO>('/incomingInvoice', {
     ...incomingInvoice,
     date: formatDate(incomingInvoice.date),
   })
@@ -28,7 +33,7 @@ export async function getArchivedIncomingInvoices(): Promise<IncomingInvoiceLigh
 }
 
 export async function getIncomingInvoiceDetail(id: number): Promise<IncomingInvoice> {
-  const { data } = await apiClient.get<IncomingInvoice>(`/incomingInvoice/${id}`)
+  const { data } = await apiClient.get<IncomingInvoiceDTO>(`/incomingInvoice/${id}`)
   return fromDTO(data)
 }
 
@@ -37,7 +42,7 @@ export async function updateIncomingInvoice(
   id: number,
   incomingInvoice: IncomingInvoice,
 ): Promise<IncomingInvoice> {
-  const { data } = await apiClient.put<IncomingInvoice>(`/incomingInvoice/${id}`, {
+  const { data } = await apiClient.put<IncomingInvoiceDTO>(`/incomingInvoice/${id}`, {
     ...incomingInvoice,
     date: formatDate(incomingInvoice.date),
   })
@@ -45,12 +50,12 @@ export async function updateIncomingInvoice(
 }
 
 export async function completeIncomingInvoice(id: number): Promise<IncomingInvoice> {
-  const { data } = await apiClient.patch<IncomingInvoice>(`/incomingInvoice/${id}/complete`)
+  const { data } = await apiClient.patch<IncomingInvoiceDTO>(`/incomingInvoice/${id}/complete`)
   return fromDTO(data)
 }
 
 export async function restoreIncomingInvoice(id: number): Promise<IncomingInvoice> {
-  const { data } = await apiClient.patch<IncomingInvoice>(`/incomingInvoice/${id}/restore`)
+  const { data } = await apiClient.patch<IncomingInvoiceDTO>(`/incomingInvoice/${id}/restore`)
   return fromDTO(data)
 }
 
@@ -70,11 +75,11 @@ export async function addProductToIncomingInvoice(
   invoiceId: number,
   incomingInvoiceProduct: IncomingInvoiceProduct,
 ): Promise<IncomingInvoice> {
-  const { data } = await apiClient.post<IncomingInvoice>(
+  const { data } = await apiClient.post<IncomingInvoiceDTO>(
     `/incomingInvoice/${invoiceId}/product`,
     incomingInvoiceProduct,
   )
-  return data
+  return fromDTO(data)
 }
 
 //Update
@@ -83,11 +88,11 @@ export async function updateProductInIncomingInvoice(
   id: number,
   incomingInvoiceProduct: IncomingInvoiceProduct,
 ): Promise<IncomingInvoice> {
-  const { data } = await apiClient.put<IncomingInvoice>(
+  const { data } = await apiClient.put<IncomingInvoiceDTO>(
     `/incomingInvoice/${invoiceId}/product/${id}`,
     incomingInvoiceProduct,
   )
-  return data
+  return fromDTO(data)
 }
 
 //Delete

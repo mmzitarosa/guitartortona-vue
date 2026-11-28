@@ -21,11 +21,8 @@ export interface IncomingInvoiceLight {
   supplierId: number
   date: Date
   amount: number
+  quantity: number
   status: InvoiceStatus
-}
-
-export function isEditable(invoice: IncomingInvoice): boolean {
-  return invoice.status === 'DRAFT' && !invoice.archived
 }
 
 export function addProductToInvoice(

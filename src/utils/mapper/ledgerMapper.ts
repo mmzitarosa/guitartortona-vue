@@ -17,7 +17,7 @@ export function toDTO(ledgerEntry: LedgerEntry): LedgerEntryDTO {
     bankId: ledgerEntry.bank?.id,
     movementType: ledgerEntry.movementType,
     amount: ledgerEntry.amount,
-    notes: ledgerEntry.notes
+    notes: ledgerEntry.notes,
   }
 }
 
@@ -36,7 +36,10 @@ export function fromDTO(dto: LedgerEntryDTO): LedgerEntry {
     bank: dto.bank,
     movementType: dto.movementType,
     amount: dto.amount,
-    notes: dto.notes
+    notes: dto.notes,
+    status: dto.status,
+    archived: dto.archived,
+    usedReceiptId: dto.usedReceiptId,
   }
 }
 
@@ -53,6 +56,8 @@ export function fromLightDTO(dto: LedgerEntryDTO): LedgerEntryLight {
     paymentMethod: dto.paymentMethod,
     bankId: dto.bankId,
     movementType: dto.movementType,
-    amount: dto.amount
+    amount: dto.amount,
+    status: dto.status,
+    archived: dto.archived,
   }
 }

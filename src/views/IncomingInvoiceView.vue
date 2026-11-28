@@ -19,19 +19,26 @@
     @complete="onComplete"
   />
 
-  <IncomingInvoiceProduct v-model="incomingInvoice" class="mt-4" :editable="editable && !incomingInvoice.archived" @rowSelect="onRowSelect"/>
+  <IncomingInvoiceProduct
+    v-model="incomingInvoice"
+    class="mt-4"
+    :editable="editable && invoicePermissions(incomingInvoice).edit"
+    @rowSelect="onRowSelect"
+  />
 </template>
 
 <script setup lang="ts">
-import IncomingInvoiceForm from '@/components/forms/incomininvoice/IncomingInvoiceForm.vue'
+import IncomingInvoiceForm from '@/components/forms/incominginvoice/IncomingInvoiceForm.vue'
 import IncomingInvoiceProduct from '@/components/IncomingInvoiceProduct.vue'
 import { useRoute } from 'vue-router'
 import { computed, onMounted } from 'vue'
 import router from '@/router'
 import { useIncomingInvoice } from '@/composables/useIncomingInvoice'
+import { useRoles } from '@/composables/useRoles'
 
 const route = useRoute()
 const id = Number(route.params.id)
+const { invoicePermissions } = useRoles()
 
 // Usa il composable centralizzato per gestire l'invoice
 const {
@@ -101,7 +108,7 @@ const onArchive = async () => {
 }
 
 const onRestore = async () => {
-  await handleRestore()
+  if (await handleRestore()) editable.value = false
 }
 
 const onHardDelete = async () => {

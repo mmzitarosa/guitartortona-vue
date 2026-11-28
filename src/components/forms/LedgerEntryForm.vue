@@ -1,6 +1,19 @@
 <template>
   <Card>
-    <template #title>{{ constants.card.title }}</template>
+    <template #title>
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <span>{{ existingItem ? constants.card.titleExisting : constants.card.title }}</span>
+        <Button
+          v-if="ledgerEntry.usedReceiptId && canEdit"
+          type="button"
+          size="small"
+          text
+          icon="pi pi-file"
+          :label="constants.receiptLink.label"
+          @click="openReceipt"
+        />
+      </div>
+    </template>
     <template #subtitle>{{ constants.card.subtitle }}</template>
     <template #content>
       <ProgressBar
@@ -8,6 +21,19 @@
         class="mt-2 bg-gre"
         style="height: 1px"
       ></ProgressBar>
+
+      <Message v-if="ledgerEntry.archived" severity="warn" icon="pi pi-trash" class="mt-4">
+        {{ constants.archived.message }}
+      </Message>
+
+      <Message
+        v-else-if="existingItem && ledgerEntry.status === 'PENDING'"
+        severity="info"
+        icon="pi pi-clock"
+        class="mt-4"
+      >
+        {{ constants.pending.message }}
+      </Message>
 
       <div class="grid gap-4 w-full mt-6">
         <!-- Prima riga: data-->
@@ -175,21 +201,40 @@
             @click="onFormReset"
           />
         </div>
-        <!-- Bottoni di destra -->
+        <!-- Bottoni di destra: Elimina | Modifica | Conferma -->
         <div class="flex gap-2">
-          <!-- Tasto Delete - Visualizzazione  -->
+          <!-- Tasto Elimina (archivia) - Visualizzazione e modifica, secondo ruolo -->
           <Button
-            v-if="readonly && canDelete"
+            v-if="existingItem && permissions.archive"
             type="button"
             rounded
             text
             icon="pi pi-trash"
             severity="secondary"
-            @click="onFormDelete"
+            @click="onFormArchive"
           />
+          <!-- Riga eliminata: solo admin -->
+          <template v-if="existingItem && ledgerEntry.archived">
+            <Button
+              v-if="permissions.hardDelete"
+              type="button"
+              severity="danger"
+              :label="constants.hardDelete.label"
+              :icon="constants.hardDelete.icon"
+              @click="onFormHardDelete"
+            />
+            <Button
+              v-if="permissions.restore"
+              type="button"
+              severity="secondary"
+              :label="constants.restore.label"
+              :icon="constants.restore.icon"
+              @click="onFormRestore"
+            />
+          </template>
           <!-- Tasto Edit - Visualizzazione  -->
           <Button
-            v-if="readonly"
+            v-if="readonly && permissions.edit"
             type="button"
             rounded
             text
@@ -197,9 +242,17 @@
             severity="secondary"
             @click="onFormEdit"
           />
+          <!-- Tasto Conferma - riga da confermare, in visualizzazione -->
+          <Button
+            v-if="existingItem && readonly && permissions.confirm"
+            type="button"
+            :label="constants.confirm.label"
+            :icon="constants.confirm.icon"
+            @click="onFormComplete"
+          />
           <!-- Tasto Aggiungi - Inserimento  -->
           <Button
-            v-else-if="!existingItem"
+            v-if="!existingItem"
             type="button"
             :label="constants.save.label"
             :icon="constants.save.icon"
@@ -221,10 +274,11 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { useRoles } from '@/composables/useRoles'
 import { computed, onMounted } from 'vue'
 import Card from 'primevue/card'
-import { Button, ProgressBar } from 'primevue'
+import { Button, Message, ProgressBar } from 'primevue'
 import type { Bank } from '@/types/bank'
 import type { LedgerEntry } from '@/types/ledgerEntry'
 import {
@@ -245,21 +299,34 @@ import SelectField from '@/components/layout/fields/SelectField.vue'
 import { useBanks } from '@/composables/useBanks'
 import { useForm } from '@/composables/useForm'
 import {
+  archiveLedgerEntryById,
   deleteLedgerEntryById,
   getLedgerEntryById,
   postLedgerEntry,
   putLedgerEntryById,
+  restoreLedgerEntryById,
+  confirmLedgerEntryById,
 } from '@/services/api/ledgerService'
 import { useLedgerEntryConstants } from '@/utils/i18nConstants'
 import { formatDate } from '@/utils/dateUtils'
 
-const { canDelete, canEdit } = useRoles()
+const { ledgerPermissions, canEdit } = useRoles()
+const router = useRouter()
+
+const openReceipt = () =>
+  router.push({
+    name: 'usedReceipt',
+    params: { id: ledgerEntry.value.usedReceiptId },
+    query: { editable: 'false' },
+  })
 
 const emit = defineEmits<{
   submit: [ledgerEntry: LedgerEntry]
   close: []
   edit: []
   delete: []
+  restore: []
+  complete: []
 }>()
 
 const constants = useLedgerEntryConstants()
@@ -289,12 +356,19 @@ const {
   handleSubmit,
   handleReset,
   handleClose,
-  handleDelete,
+  handleArchive,
+  handleRestore,
+  handleComplete,
+  handleHardDelete,
 } = useForm<LedgerEntry>({
   getById: getLedgerEntryById,
   create: postLedgerEntry,
   update: putLedgerEntryById,
-  remove: deleteLedgerEntryById,
+  archive: archiveLedgerEntryById,
+  restore: restoreLedgerEntryById,
+  complete: confirmLedgerEntryById,
+  hardDelete: deleteLedgerEntryById,
+  mapResponse: (entry: LedgerEntry) => entry,
 
   fieldMappings: [
     {
@@ -396,7 +470,10 @@ const {
   ],
 })
 
-const readonly = computed(() => !props.editable)
+const permissions = computed(() => ledgerPermissions(ledgerEntry.value))
+
+// Una riga nuova è sempre modificabile; una esistente solo se i permessi lo consentono
+const readonly = computed(() => !props.editable || (existingItem.value && !permissions.value.edit))
 
 onMounted(async () => {
   formLoading.value = true
@@ -418,13 +495,23 @@ const onFormEdit = () => {
   emit('edit')
 }
 
-const onFormDelete = async () => {
-  if (await handleDelete())
-    emit('delete')
+const onFormArchive = async () => {
+  if (await handleArchive()) emit('delete')
+}
+
+const onFormRestore = async () => {
+  if (await handleRestore()) emit('restore')
+}
+
+const onFormComplete = async () => {
+  if (await handleComplete()) emit('complete')
+}
+
+const onFormHardDelete = async () => {
+  if (await handleHardDelete()) emit('delete')
 }
 
 const onFormClose = async () => {
-  if(await handleClose())
-    emit('close')
+  if (await handleClose()) emit('close')
 }
 </script>
