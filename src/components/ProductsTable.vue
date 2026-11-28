@@ -2,6 +2,9 @@
   <Card>
     <template #content>
       <DataTable
+        tableStyle="table-layout: fixed"
+        class="table-dense max-md:[&_thead_tr:nth-child(2)]:hidden"
+        :pt="{ header: { class: 'md:hidden' } }"
         v-model:filters="filters"
         :value="products"
         lazy
@@ -17,9 +20,73 @@
         selectionMode="single"
         @rowSelect="onRowSelect"
       >
-        <template #empty>Nessun prodotto trovato.</template>
-        <template #loading>Caricando i prodotti...</template>
-        <Column header="Categoria" filterField="categoryId" :showFilterMenu="false">
+        <!-- Sotto md la riga dei filtri nelle intestazioni è nascosta: i filtri stanno qui -->
+        <template #header>
+          <div class="grid grid-cols-2 gap-2">
+            <InputText
+              v-model="descriptionText"
+              :placeholder="constants.filters.description"
+              class="col-span-2"
+              :class="descriptionText ? 'border-black! text-black!' : ''"
+            />
+            <Select
+              v-model="_categoryId"
+              :options="categories"
+              optionValue="id"
+              optionLabel="name"
+              showClear
+              :loading="categoriesLoading"
+              :placeholder="constants.filters.category"
+              :class="_categoryId ? 'border-black! text-black!' : ''"
+            />
+            <Select
+              v-model="_brandId"
+              :options="brands"
+              optionValue="id"
+              optionLabel="name"
+              showClear
+              :loading="brandsLoading"
+              :placeholder="constants.filters.brand"
+              :class="_brandId ? 'border-black! text-black!' : ''"
+            />
+            <Select
+              v-model="_condition"
+              :options="conditionConstants.options"
+              optionValue="value"
+              optionLabel="label"
+              showClear
+              :placeholder="conditionConstants.filter"
+              :class="_condition ? 'border-black! text-black!' : ''"
+            >
+              <template #option="{ option }">
+                <Tag :value="option.label" :severity="option.severity" />
+              </template>
+              <template #value="{ value, placeholder }">
+                <Tag
+                  v-if="value"
+                  :value="conditionOf(value)?.label"
+                  :severity="conditionOf(value)?.severity"
+                />
+                <span v-else>{{ placeholder }}</span>
+              </template>
+            </Select>
+            <Button
+              @click="_available = !_available"
+              :severity="_available ? 'contrast' : 'secondary'"
+              >Stock</Button
+            >
+          </div>
+        </template>
+        <template #empty>{{ constants.empty }}</template>
+        <template #loading>{{ constants.loading }}</template>
+        <Column
+          class="w-[15%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden truncate md:table-cell"
+          :header="constants.columns.category"
+          filterField="categoryId"
+          :showFilterMenu="false"
+        >
           <template #filter>
             <Select
               v-model="_categoryId"
@@ -28,8 +95,8 @@
               optionLabel="name"
               showClear
               :loading="categoriesLoading"
-              placeholder="Filtro categoria"
-              class="w-48"
+              :placeholder="constants.filters.category"
+              class="w-full"
               :class="_categoryId ? 'border-black! text-black!' : ''"
             />
           </template>
@@ -38,7 +105,14 @@
             <p v-if="data.categoryId">{{ getCategory(data.categoryId)?.name }}</p>
           </template>
         </Column>
-        <Column header="Marca" filterField="brandId" :showFilterMenu="false">
+        <Column
+          class="w-[14%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden truncate md:table-cell"
+          :header="constants.columns.brand"
+          filterField="brandId"
+          :showFilterMenu="false"
+        >
           <template #filter>
             <Select
               v-model="_brandId"
@@ -47,8 +121,8 @@
               optionLabel="name"
               showClear
               :loading="brandsLoading"
-              placeholder="Filtro marca"
-              class="w-48"
+              :placeholder="constants.filters.brand"
+              class="w-full"
               :class="_brandId ? 'border-black! text-black!' : ''"
             />
           </template>
@@ -56,22 +130,57 @@
             <p v-if="data.brandId">{{ getBrand(data.brandId)?.name }}</p>
           </template>
         </Column>
-        <Column filterField="description" header="Descrizione" :showFilterMenu="false">
+        <Column
+          class="w-[47%] md:w-[26%]"
+          bodyClass="truncate"
+          filterField="description"
+          :header="constants.columns.description"
+          :showFilterMenu="false"
+        >
           <template #filter>
             <InputText
               v-model="descriptionText"
-              placeholder="Filtro per descrizione"
-              class="w-64"
+              :placeholder="constants.filters.description"
+              class="w-full"
               :class="descriptionText ? 'border-black! text-black!' : ''"
             />
           </template>
           <template #body="{ data }">
-            <p v-if="data.description">{{ data.description }}</p>
+            <p
+              v-if="data.description"
+              class="truncate"
+              v-tooltip.top="data.description"
+              v-tooltip-if-truncated
+            >
+              {{ data.description }}
+            </p>
+            <!-- Sotto md categoria, marca e condizione non hanno colonna propria -->
+            <div class="flex items-center gap-2 pt-1 md:hidden">
+              <IconTag
+                v-if="data.condition && conditionOf(data.condition)"
+                class="shrink-0"
+                v-bind="iconTagProps(data.condition)"
+              />
+              <span class="truncate text-xs text-muted-color">
+                {{
+                  [getCategory(data.categoryId)?.name, getBrand(data.brandId)?.name]
+                    .filter(Boolean)
+                    .join(' · ')
+                }}
+              </span>
+            </div>
           </template>
         </Column>
-        <Column filterField="condition" :showFilterMenu="false">
+        <Column
+          class="w-[15%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          filterField="condition"
+          :showFilterMenu="false"
+          style="text-align: center"
+        >
           <template #header>
-            <span class="p-datatable-column-title">{{ conditionConstants.column }}</span>
+            <span class="p-datatable-column-title w-full">{{ conditionConstants.column }}</span>
           </template>
           <template #filter>
             <Select
@@ -81,7 +190,7 @@
               optionLabel="label"
               showClear
               :placeholder="conditionConstants.filter"
-              class="w-40"
+              class="w-full"
               :class="_condition ? 'border-black! text-black!' : ''"
             >
               <template #option="{ option }">
@@ -98,16 +207,20 @@
             </Select>
           </template>
           <template #body="{ data }">
-            <Tag
+            <IconTag
               v-if="data.condition && conditionOf(data.condition)"
-              :value="conditionOf(data.condition)?.label"
-              :severity="conditionOf(data.condition)?.severity"
+              v-bind="iconTagProps(data.condition)"
             />
           </template>
         </Column>
-        <Column filterField="available" :showFilterMenu="false" style="text-align: center">
+        <Column
+          class="w-[25%] md:w-[14%]"
+          filterField="available"
+          :showFilterMenu="false"
+          style="text-align: center"
+        >
           <template #header>
-            <span class="p-datatable-column-title w-full"> Quantità </span>
+            <span class="p-datatable-column-title w-full">{{ constants.columns.quantity }}</span>
           </template>
           <template #filter>
             <Button
@@ -120,15 +233,15 @@
           <template #body="{ data }">
             <p v-if="data">
               {{ data.stock ?? 0
-              }}<span class="text-orange-500" v-if="data.stockPending">{{
+              }}<span class="text-orange-500 whitespace-nowrap" v-if="data.stockPending">{{
                 ' (+' + data.stockPending + ')'
               }}</span>
             </p>
           </template>
         </Column>
-        <Column style="text-align: right">
+        <Column class="w-[28%] md:w-[16%]" style="text-align: right" bodyClass="truncate">
           <template #header>
-            <span class="p-datatable-column-title w-full"> Prezzo (€) </span>
+            <span class="p-datatable-column-title w-full">{{ constants.columns.price }}</span>
           </template>
 
           <template #body="{ data }">
@@ -141,6 +254,7 @@
 </template>
 
 <script setup lang="ts">
+import IconTag from '@/components/layout/IconTag.vue'
 import {
   Button,
   Card,
@@ -159,11 +273,18 @@ import { useCategories } from '@/composables/useCategories'
 import { useBrands } from '@/composables/useBrands'
 import { useProductsTable } from '@/composables/useProductsTable'
 import { formatCurrency } from '@/utils/currencyUtils'
-import { useConditionConstants } from '@/utils/i18nConstants'
+import { useConditionConstants, useProductsTableConstants } from '@/utils/i18nConstants'
 
 const conditionConstants = useConditionConstants()
+const constants = useProductsTableConstants()
 const conditionOf = (value: 'NEW' | 'USED') =>
   conditionConstants.options.find((option) => option.value === value)
+
+// IconTag riceve solo etichetta, icona e severità: `value` farebbe comparire anche il testo nel Tag
+const iconTagProps = (value: 'NEW' | 'USED') => {
+  const { label, icon, severity } = conditionOf(value)!
+  return { label, icon, severity }
+}
 
 const { products, totalRecords, loadProducts, loading } = useProductsTable()
 

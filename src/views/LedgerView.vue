@@ -22,7 +22,15 @@ const route = useRoute()
 const { handleApiError } = useErrorHandler()
 
 const filter = computed(() => {
-  const { page = 0, size = 15, from, to, year = new Date().getFullYear() - 1, archived, status } = route.query
+  const {
+    page = 0,
+    size = 15,
+    from,
+    to,
+    year = new Date().getFullYear() - 1,
+    archived,
+    status,
+  } = route.query
   const pageN = Number(page)
   const sizeN = Number(size)
 
@@ -49,7 +57,7 @@ const onPage = (page: number, size: number) => {
 }
 
 const onRowSelect = (id?: number): void => {
-  if (id) {
+  if (id !== undefined) {
     router.push({ name: 'ledgerEntry', params: { id: id } })
   }
 }

@@ -3,6 +3,8 @@
     <template #content>
       <!-- TODO Da telefono fa un po' cagare -->
       <DataTable
+        tableStyle="table-layout: fixed"
+        class="table-dense"
         v-model:filters="filters"
         :value="rows"
         :paginator="rows.length > props.filter.size"
@@ -26,114 +28,93 @@
               optionLabel="name"
               showClear
               :loading="suppliersLoading"
-              label="Filtro per Fornitore"
+              :label="constants.supplierFilter"
               class="w-64"
             />
 
-            <div class="flex flex-wrap items-center gap-4">
-              <Button
-                v-if="_status || _supplierId || _archived"
-                label="Rimuovi filtri"
-                icon="pi pi-filter-slash"
-                severity="secondary"
-                variant="text"
-                @click="onFilter(undefined, undefined, false)"
-              />
-              <SelectField
-                v-if="viewOptions.length"
-                v-model="_view"
-                inputId="view"
-                :options="viewOptions"
-                optionValue="value"
-                optionLabel="label"
-                showClear
-                label="Stato"
-                :optionSeverity="(option) => option.severity"
-                class="w-56"
-              />
-            </div>
+            <ListFilterActions
+              v-model="_view"
+              :hasFilters="!!(_status || _supplierId || _archived)"
+              :options="viewOptions"
+              @clear="onFilter(undefined, undefined, false)"
+            />
           </div>
         </template>
-        <template #empty>Nessuna fattura trovata.</template>
-        <template #loading>Caricando le fatture...</template>
-        <Column header="Data"
+        <template #empty>{{ constants.empty }}</template>
+        <template #loading>{{ constants.loading }}</template>
+        <Column
+          class="w-[15%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden truncate md:table-cell"
+          :header="constants.columns.date"
           ><template #body="{ data }">{{ formatDate(data.date) }}</template></Column
         >
-        <Column>
+        <Column class="w-[84%] md:w-[38%]" bodyClass="truncate">
           <template #header>
-            <span class="p-datatable-column-title flex items-center group">
-              Fornitore
-              <span class="ml-4">
-                <span :class="_supplierId ? 'group-hover:hidden' : ''">
-                  <i :class="'pi ' + (_supplierId ? 'pi-filter-fill' : 'pi-filter')"></i>
-                </span>
-                <span
-                  :class="
-                    'hidden ' + (_supplierId ? 'group-hover:inline-block cursor-pointer' : '')
-                  "
-                >
-                  <i class="pi pi-filter-slash" @click="_supplierId = undefined"></i>
-                </span>
-              </span>
-            </span>
+            <FilterColumnHeader
+              :label="constants.columns.supplier"
+              :active="!!_supplierId"
+              @clear="_supplierId = undefined"
+            />
           </template>
 
           <template #body="{ data }">
-            <p v-if="data.supplierId">{{ getSupplierName(data.supplierId) }}</p>
-          </template>
-        </Column>
-        <Column field="number" header="Numero"></Column>
-        <Column header="Importo">
-          <template #body="{ data }">
-            <p v-if="data.amount">
+            <p
+              v-if="data.supplierId"
+              class="truncate"
+              v-tooltip.top="getSupplierName(data.supplierId)"
+              v-tooltip-if-truncated
+            >
+              {{ getSupplierName(data.supplierId) }}
+            </p>
+            <!-- Sotto md numero, data e importo non hanno colonna propria: vivono sotto il fornitore -->
+            <p class="truncate text-xs text-muted-color md:hidden">
               {{
-                data.amount.toLocaleString('it-IT', {
-                  style: 'currency',
-                  currency: 'EUR',
-                })
+                [data.number, formatDate(data.date), data.amount && formatCurrency(data.amount)]
+                  .filter(Boolean)
+                  .join(' · ')
               }}
             </p>
           </template>
         </Column>
         <Column
+          field="number"
+          class="w-[19%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden truncate md:table-cell"
+          :header="constants.columns.number"
+        ></Column>
+        <Column
+          class="w-[16%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden truncate md:table-cell"
+          bodyStyle="text-align:right"
+          :pt="{ columnHeaderContent: { class: 'justify-end' } }"
+          :header="constants.columns.amount"
+        >
+          <template #body="{ data }">
+            <p v-if="data.amount">{{ formatCurrency(data.amount) }}</p>
+          </template>
+        </Column>
+        <Column
           field="status"
-          class="w-24"
+          class="w-[16%] md:w-[12%]"
+          bodyStyle="text-align:center"
           :showFilterMatchModes="false"
           :showClearButton="false"
           :showApplyButton="false"
         >
           <template #header>
-            <span class="p-datatable-column-title flex items-center group">
-              Stato
-              <span class="ml-4">
-                <span :class="_status ? 'group-hover:hidden' : ''">
-                  <i :class="'pi ' + (_status ? 'pi-filter-fill' : 'pi-filter')"></i>
-                </span>
-                <span
-                  :class="'hidden ' + (_status ? 'group-hover:inline-block cursor-pointer' : '')"
-                >
-                  <i class="pi pi-filter-slash" @click="_status = undefined"></i>
-                </span>
-              </span>
-            </span>
+            <FilterColumnHeader
+              :label="constants.columns.status"
+              :active="!!_view"
+              labelClass="hidden md:inline"
+              centered
+              @clear="_view = undefined"
+            />
           </template>
           <template #body="{ data }">
-            <Tag
-              v-if="_archived"
-              :value="constants.archived.label"
-              :severity="constants.archived.severity"
-            />
-            <Tag
-              v-else-if="data && data.status === 'DRAFT'"
-              :value="constants.draft.label"
-              :severity="constants.draft.severity"
-            />
-            <Tag
-              v-else-if="data && data.status === 'COMPLETED'"
-              :value="constants.completed.label"
-              :severity="constants.completed.severity"
-            />
-            <Tag v-else :value="constants.other.label" :severity="constants.other.severity" />
+            <IconTag v-if="data" v-bind="statusOf(data)" />
           </template>
         </Column>
       </DataTable>
@@ -143,15 +124,15 @@
 
 <script setup lang="ts">
 import {
-  Button,
   Card,
   Column,
   DataTable,
   type DataTableFilterMeta,
   type DataTablePageEvent,
   type DataTableRowSelectEvent,
-  Tag,
 } from 'primevue'
+import IconTag from '@/components/layout/IconTag.vue'
+import FilterColumnHeader from '@/components/layout/FilterColumnHeader.vue'
 import { computed, onMounted } from 'vue'
 import { useIncomingInvoicesTable } from '@/composables/useIncomingInvoicesTable'
 import { useIncomingInvoicesTableConstants } from '@/utils/i18nConstants'
@@ -159,7 +140,9 @@ import { useSuppliers } from '@/composables/useSuppliers'
 import { useRoles } from '@/composables/useRoles'
 import { FilterMatchMode } from '@primevue/core/api'
 import { formatDate } from '@/utils/dateUtils'
+import { formatCurrency } from '@/utils/currencyUtils'
 import SelectField from '@/components/layout/fields/SelectField.vue'
+import ListFilterActions from '@/components/layout/ListFilterActions.vue'
 
 const constants = useIncomingInvoicesTableConstants()
 
@@ -227,6 +210,13 @@ const _archived = computed({
   get: (): boolean => !!props.filter.archived && isAdmin,
   set: (value: boolean): void => onFilter(_supplierId.value, _status.value, value),
 })
+
+const statusOf = (data: { status: string }) => {
+  if (_archived.value) return constants.archived
+  if (data.status === 'DRAFT') return constants.draft
+  if (data.status === 'COMPLETED') return constants.completed
+  return constants.other
+}
 
 const rows = computed(() => (_archived.value ? archivedInvoices.value : incomingInvoices.value))
 

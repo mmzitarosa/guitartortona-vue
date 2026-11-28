@@ -4,6 +4,7 @@ import 'primeicons/primeicons.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
+import { tooltipIfTruncated } from '@/directives/tooltipIfTruncated'
 
 import PrimeVue from 'primevue/config'
 import ConfirmationService from 'primevue/confirmationservice'
@@ -42,7 +43,8 @@ app.use(i18n)
 
 // Configure directives
 app.directive('keyfilter', KeyFilter)
-app.directive('tooltip', Tooltip);
+app.directive('tooltip', Tooltip)
+app.directive('tooltip-if-truncated', tooltipIfTruncated)
 
 // Mount the app
 app.mount('#app')

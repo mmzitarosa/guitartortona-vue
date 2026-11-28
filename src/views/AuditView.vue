@@ -34,15 +34,7 @@
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-4">
-          <Button
-            v-if="hasFilters"
-            label="Rimuovi filtri"
-            icon="pi pi-filter-slash"
-            severity="secondary"
-            variant="text"
-            @click="onReset"
-          />
+        <ListFilterActions :hasFilters @clear="onReset">
           <SelectField
             v-model="form.operation"
             inputId="audit-operation"
@@ -54,7 +46,7 @@
             :optionSeverity="(option) => severity(option.value)"
             class="w-56"
           />
-        </div>
+        </ListFilterActions>
       </div>
 
       <DataTable
@@ -68,53 +60,100 @@
         :loading
         rowHover
         tableStyle="table-layout: fixed"
+        class="table-dense"
         dataKey="id"
         selectionMode="single"
         @page="onPage"
         @rowSelect="(e: { data: AuditLog }) => (selected = e.data)"
       >
         <template #empty>{{ t('audit.empty') }}</template>
-        <Column field="date" class="w-[11%]" bodyClass="truncate" :header="t('audit.columns.date')">
-          <template #body="{ data }">{{ formatDateTime(data.date) }}</template>
+        <!-- Data, campo e valore nuovo sono i dati che interessano: hanno più spazio e peso.
+             Utente e operazione sono contesto e stanno in colonne più compatte -->
+        <Column class="w-[26%] md:w-[13%]">
+          <template #header>
+            <FilterColumnHeader
+              :label="t('audit.columns.date')"
+              :active="!!(form.from || form.to)"
+              @clear="((form.from = undefined), (form.to = undefined))"
+            />
+          </template>
+          <template #body="{ data }">
+            <p class="truncate">{{ formatDate(new Date(data.date)) }}</p>
+            <p class="truncate text-xs text-muted-color">{{ formatTime(data.date) }}</p>
+          </template>
         </Column>
-        <Column
-          field="username"
-          class="w-[11%]"
-          bodyClass="truncate"
-          :header="t('audit.columns.user')"
-        />
-        <Column class="w-[16%]" bodyClass="truncate" :header="t('audit.columns.entity')">
+        <Column class="w-[32%] md:w-[17%]">
+          <template #header>
+            <FilterColumnHeader
+              :label="`${t('audit.columns.entity')} / ${t('audit.columns.user').toLowerCase()}`"
+              :active="!!(form.entityType || form.username)"
+              @clear="((form.entityType = undefined), (form.username = undefined))"
+            />
+          </template>
           <template #body="{ data }">
             <RouterLink
               v-if="entityRoute(data)"
               :to="entityRoute(data)!"
-              class="text-primary hover:underline"
+              class="block truncate text-primary hover:underline"
               @click.stop
             >
               {{ entityLabel(data.entityType) }} #{{ data.entityId }}
             </RouterLink>
-            <template v-else>{{ entityLabel(data.entityType) }} #{{ data.entityId }}</template>
+            <p v-else class="truncate">{{ entityLabel(data.entityType) }} #{{ data.entityId }}</p>
+            <p class="truncate text-xs text-muted-color">{{ data.username }}</p>
           </template>
         </Column>
-        <Column class="w-[18%]" bodyClass="truncate" :header="t('audit.columns.operation')">
+        <Column
+          class="w-[17%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="t('audit.columns.field')"
+        >
           <template #body="{ data }">
-            <Tag
-              :value="t(`audit.operations.${data.operation}`)"
-              :severity="severity(data.operation)"
+            <span class="line-clamp-2 break-words font-medium">
+              {{ data.field ? fieldLabel(data.field) : '' }}
+            </span>
+          </template>
+        </Column>
+        <Column
+          class="w-[19%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="t('audit.columns.oldValue')"
+        >
+          <template #body="{ data }">
+            <span class="line-clamp-2 break-words text-muted-color">
+              {{ data.field ? data.oldValue : '' }}
+            </span>
+          </template>
+        </Column>
+        <Column class="w-[28%] md:w-[22%] xl:w-[20%]" :header="t('audit.columns.newValue')">
+          <template #body="{ data }">
+            <!-- Sotto md il campo non ha colonna propria: sta sopra il nuovo valore -->
+            <p v-if="data.field" class="truncate text-xs text-muted-color md:hidden">
+              {{ fieldLabel(data.field) }}
+            </p>
+            <span class="line-clamp-2 break-words font-medium">
+              {{ data.field ? data.newValue : '' }}
+            </span>
+          </template>
+        </Column>
+        <Column class="w-[14%] md:w-[12%] xl:w-[14%]" bodyStyle="text-align:center">
+          <template #header>
+            <FilterColumnHeader
+              :label="t('audit.columns.operation')"
+              :active="!!form.operation"
+              labelClass="hidden xl:inline"
+              centered
+              @clear="form.operation = undefined"
             />
           </template>
-        </Column>
-        <Column class="w-[12%]" bodyClass="truncate" :header="t('audit.columns.field')">
-          <template #body="{ data }">{{ data.field ? fieldLabel(data.field) : '' }}</template>
-        </Column>
-        <Column class="w-[16%]" bodyClass="truncate" :header="t('audit.columns.oldValue')">
           <template #body="{ data }">
-            <span class="block truncate">{{ data.field ? data.oldValue : '' }}</span>
-          </template>
-        </Column>
-        <Column class="w-[16%]" bodyClass="truncate" :header="t('audit.columns.newValue')">
-          <template #body="{ data }">
-            <span class="block truncate">{{ data.field ? data.newValue : '' }}</span>
+            <IconTag
+              :label="t(`audit.operations.${data.operation}`)"
+              :icon="t(`audit.operationIcons.${data.operation}`)"
+              :severity="severity(data.operation)"
+            />
           </template>
         </Column>
       </DataTable>
@@ -161,10 +200,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Button, Card, Column, DataTable, Dialog, Tag } from 'primevue'
+import { Card, Column, DataTable, Dialog } from 'primevue'
+import IconTag from '@/components/layout/IconTag.vue'
+import FilterColumnHeader from '@/components/layout/FilterColumnHeader.vue'
 import InputDateField from '@/components/layout/fields/InputDateField.vue'
 import InputTextField from '@/components/layout/fields/InputTextField.vue'
 import SelectField from '@/components/layout/fields/SelectField.vue'
+import ListFilterActions from '@/components/layout/ListFilterActions.vue'
 import { getAuditLog } from '@/services/api/auditService'
 import { useErrorHandler } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/dateUtils'
@@ -234,10 +276,9 @@ const SEVERITIES: Record<string, string> = {
 }
 const severity = (op: string) => SEVERITIES[op] ?? 'info'
 
-const formatDateTime = (value: string) => {
-  const d = new Date(value)
-  return `${formatDate(d)} ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`
-}
+const formatTime = (value: string) =>
+  new Date(value).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+const formatDateTime = (value: string) => `${formatDate(new Date(value))} ${formatTime(value)}`
 
 // Le istantanee di creazione/eliminazione sono JSON: le mostro indentate
 const pretty = (value?: string) => {

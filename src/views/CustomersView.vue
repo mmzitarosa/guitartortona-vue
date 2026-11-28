@@ -13,6 +13,7 @@
         rowHover
         dataKey="id"
         tableStyle="table-layout: fixed"
+        class="table-dense"
         :rowClass="() => 'cursor-pointer'"
         @row-click="onRowClick"
       >
@@ -26,40 +27,29 @@
                 class="w-full"
               />
             </IconField>
-            <div class="flex flex-wrap items-center gap-4">
-              <Button
-                v-if="filters.global.value || archived"
-                :label="t('customers.clearFilters')"
-                icon="pi pi-filter-slash"
-                severity="secondary"
-                variant="text"
-                @click="clearFilters"
-              />
-              <SelectField
-                v-if="viewOptions.length"
-                v-model="view"
-                inputId="view"
-                :options="viewOptions"
-                optionValue="value"
-                optionLabel="label"
-                showClear
-                label="Stato"
-                :optionSeverity="(option) => option.severity"
-                class="w-56"
-              />
-            </div>
+            <ListFilterActions
+              v-model="view"
+              :hasFilters="!!(filters.global.value || archived)"
+              :options="viewOptions"
+              @clear="clearFilters"
+            />
           </div>
         </template>
         <template #empty>{{ t('customers.empty') }}</template>
         <template #loading>{{ t('customers.loading') }}</template>
 
-        <Column field="fullName" class="w-1/4" :header="t('customers.columns.name')" />
-        <Column class="w-1/2" :header="t('customers.columns.address')">
+        <Column field="fullName" class="w-2/5 md:w-1/4" :header="t('customers.columns.name')" />
+        <Column class="w-3/5 md:w-1/2" :header="t('customers.columns.address')">
           <template #body="{ data }">
             {{ data.address }}, {{ data.zipCode }} {{ data.city }} ({{ data.province }})
           </template>
         </Column>
-        <Column class="w-1/4" :header="t('customers.columns.document')">
+        <Column
+          class="w-1/4"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="t('customers.columns.document')"
+        >
           <template #body="{ data }">
             <div v-if="data.documentType || data.documentNumber">
               {{ [data.documentType, data.documentNumber].filter(Boolean).join(' ') }}
@@ -88,11 +78,11 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Button, Card, Column, DataTable, IconField, InputIcon, InputText } from 'primevue'
+import { Card, Column, DataTable, IconField, InputIcon, InputText } from 'primevue'
 import type { DataTableRowClickEvent } from 'primevue'
 import { FilterMatchMode } from '@primevue/core/api'
 import CustomerDialog from '@/components/forms/usedreceipt/CustomerDialog.vue'
-import SelectField from '@/components/layout/fields/SelectField.vue'
+import ListFilterActions from '@/components/layout/ListFilterActions.vue'
 import ChangesDialog from '@/components/layout/ChangesDialog.vue'
 import { useConfirmDialog } from '@/composables/useConfirmDialog'
 import {
