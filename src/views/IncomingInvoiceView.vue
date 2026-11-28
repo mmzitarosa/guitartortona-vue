@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import IncomingInvoiceForm from '@/components/forms/incomininvoice/IncomingInvoiceForm.vue'
+import IncomingInvoiceForm from '@/components/forms/incominginvoice/IncomingInvoiceForm.vue'
 import IncomingInvoiceProduct from '@/components/IncomingInvoiceProduct.vue'
 import { useRoute } from 'vue-router'
 import { computed, onMounted } from 'vue'

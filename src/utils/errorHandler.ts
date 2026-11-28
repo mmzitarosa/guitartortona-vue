@@ -11,6 +11,16 @@ export const getApiErrorMessage = (error: unknown): string | undefined => {
 }
 
 /**
+ * Forma minima dell'errore Axios che ci serve leggere
+ */
+export interface ApiErrorLike {
+  name?: string
+  message?: string
+  request?: unknown
+  response?: { status: number; data?: { message?: string; code?: string } }
+}
+
+/**
  * Error handling utility
  */
 export class AppError extends Error {
@@ -54,7 +64,8 @@ export const useErrorHandler = () => {
     })
   }
 
-  const handleApiError = (error: any) => {
+  const handleApiError = (apiError: unknown) => {
+    const error = apiError as ApiErrorLike
     if (error.response) {
       // Server responded with error status
       const status = error.response.status
@@ -76,11 +87,13 @@ export const useErrorHandler = () => {
       } else if (status >= 500) {
         handleError(new AppError('Errore del server. Riprova più tardi.', 'SERVER_ERROR', status))
       } else {
-        handleError(new AppError(
+        handleError(
+          new AppError(
             getApiErrorMessage(error) ?? data?.message ?? 'Errore nella richiesta',
             'API_ERROR',
             status,
-          ))
+          ),
+        )
       }
     } else if (error.request) {
       // Request was made but no response received

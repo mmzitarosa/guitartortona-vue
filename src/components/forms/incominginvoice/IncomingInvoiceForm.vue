@@ -172,8 +172,8 @@
             v-else-if="permissions.confirm"
             type="button"
             outlined
-            label="Conferma"
-            icon="pi pi-check"
+            :label="constants.confirm.label"
+            :icon="constants.confirm.icon"
             @click="emit('complete')"
           />
         </div>
@@ -243,10 +243,7 @@ const {
 
 const permissions = computed(() => invoicePermissions(model.value))
 
-const readonly = computed(
-  () => !props.editable || (props.existingItem && !permissions.value.edit),
-)
-
+const readonly = computed(() => !props.editable || (props.existingItem && !permissions.value.edit))
 
 onMounted(async () => {
   await loadSuppliers()

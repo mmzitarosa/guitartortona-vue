@@ -5,7 +5,8 @@
       :inputId="inputId"
       :minFractionDigits="0"
       :maxFractionDigits="0"
-      :min :max
+      :min
+      :max
       :readonly
       :invalid
       class="p-inputwrapper-filled"
@@ -13,7 +14,6 @@
       buttonLayout="horizontal"
       :showButtons
       @input="(event) => (model = event.value as number | undefined)"
-      v-tooltip="tooltip"
       @update:modelValue="(val) => (model = val === null ? undefined : val)"
     />
   </InputValidationField>
@@ -30,14 +30,13 @@ interface InputAmountFieldProps {
   readonly?: boolean
   showButtons?: boolean
   validation?: { message?: string; valid: boolean }
-  tooltip?: string
   min?: number
   max?: number
   buttonLayout?: 'stacked' | 'horizontal' | 'vertical'
 }
 
 const props = withDefaults(defineProps<InputAmountFieldProps>(), {
-  min: 0
+  min: 0,
 })
 
 const model = defineModel<number | undefined>()

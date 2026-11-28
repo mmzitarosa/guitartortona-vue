@@ -28,6 +28,9 @@
       "brand": "Marca",
       "price": "Prezzo di Vendita",
       "vat": "IVA",
+      "purchaseDivider": "Acquisto",
+      "saleDivider": "Vendita",
+      "taxedPurchasePrice": "Acquisto (IVA Inclusa):",
       "purchasePrice": "Prezzo di Acquisto (IVA Esclusa)",
       "quantity": "Quantità",
       "currentStock": "Giacenza attuale",
@@ -231,27 +234,33 @@
   },
   "status": {
     "draft": {
-      "label": "BOZZA",
+      "label": "Bozza",
+      "icon": "pi pi-pencil",
       "severity": "warn"
     },
     "completed": {
       "label": "OK",
+      "icon": "pi pi-check-circle",
       "severity": "success"
     },
     "other": {
-      "label": "ALTRO",
+      "label": "Altro",
+      "icon": "pi pi-question-circle",
       "severity": "error"
     },
     "archived": {
-      "label": "ELIMINATA",
+      "label": "Eliminata",
+      "icon": "pi pi-trash",
       "severity": "secondary"
     },
     "ledgerPending": {
-      "label": "DA CONFERMARE",
+      "label": "Da confermare",
+      "icon": "pi pi-clock",
       "severity": "warn"
     },
     "ledgerCompleted": {
-      "label": "CONFERMATA",
+      "label": "Confermata",
+      "icon": "pi pi-check-circle",
       "severity": "success"
     }
   },
@@ -324,7 +333,9 @@
     },
     "pending": {
       "label": "Da confermare"
-    }
+    },
+    "clear": "Rimuovi filtri",
+    "state": "Stato"
   },
   "layout": {
     "header": {
@@ -337,7 +348,6 @@
   "customers": {
     "title": "Anagrafica clienti",
     "search": "Cerca per nome, città o documento",
-    "clearFilters": "Rimuovi filtri",
     "empty": "Nessun cliente trovato.",
     "loading": "Caricando i clienti...",
     "columns": {
@@ -378,10 +388,39 @@
       "customers": "Anagrafica clienti"
     }
   },
-  "incomingInvoiceProducts": {
-    "table": {
-      "title": "Gestione Prodotti",
-      "subtitle": "Dati Prodotti Fattura",
+  "incomingInvoices": {
+    "list": {
+      "empty": "Nessuna fattura trovata.",
+      "loading": "Caricando le fatture...",
+      "supplierFilter": "Filtro per Fornitore",
+      "columns": {
+        "date": "Data",
+        "supplier": "Fornitore",
+        "number": "Numero",
+        "amount": "Importo",
+        "status": "Stato"
+      }
+    }
+  },
+  "ledger": {
+    "list": {
+      "empty": "Nessun record trovato.",
+      "loading": "Caricando i record...",
+      "year": "Periodo",
+      "columns": {
+        "date": "Data",
+        "invoice": "Fattura",
+        "description": "Descrizione / Causale",
+        "bank": "Cassa/Banca",
+        "paymentType": "S/A",
+        "status": "Stato",
+        "receiptNumber": "Ultime3",
+        "amount": "Importo"
+      }
+    }
+  },
+  "products": {
+    "list": {
       "empty": "Nessun prodotto trovato.",
       "loading": "Caricando i prodotti...",
       "columns": {
@@ -389,6 +428,28 @@
         "brand": "Marca",
         "description": "Descrizione",
         "quantity": "Quantità",
+        "price": "Prezzo"
+      },
+      "filters": {
+        "category": "Filtro categoria",
+        "brand": "Filtro marca",
+        "description": "Filtro per descrizione"
+      }
+    }
+  },
+  "incomingInvoiceProducts": {
+    "table": {
+      "title": "Gestione Prodotti",
+      "subtitle": "Dati Prodotti Fattura",
+      "empty": "Nessun prodotto trovato.",
+      "loading": "Caricando i prodotti...",
+      "columns": {
+        "product": "Prodotto",
+        "category": "Categoria",
+        "brand": "Marca",
+        "description": "Descrizione",
+        "quantity": "Quantità",
+        "quantityShort": "Qtà",
         "purchase": "Acquisto",
         "amount": "Importo",
         "vat": "IVA",
@@ -397,7 +458,7 @@
       "footer": {
         "total": "Totale",
         "vatExcluded": "IVA Esclusa",
-        "vatIncluded": "IVA Inclusa:"
+        "vatIncluded": "IVA Inclusa"
       }
     }
   },
@@ -507,10 +568,10 @@
       "printLabels": "Stampa etichette"
     },
     "status": {
-      "draft": { "label": "BOZZA", "severity": "warn" },
-      "pending": { "label": "CONFERMATA", "severity": "info" },
-      "completed": { "label": "REGISTRATA", "severity": "success" },
-      "archived": { "label": "ELIMINATA", "severity": "secondary" }
+      "draft": { "label": "Bozza", "icon": "pi pi-pencil", "severity": "warn" },
+      "pending": { "label": "Confermata", "icon": "pi pi-check", "severity": "info" },
+      "completed": { "label": "Registrata", "icon": "pi pi-check-circle", "severity": "success" },
+      "archived": { "label": "Eliminata", "icon": "pi pi-trash", "severity": "secondary" }
     },
     "products": {
       "title": "Gestione Prodotti",
@@ -521,6 +582,7 @@
       "saleDivider": "Vendita",
       "empty": "Nessun prodotto trovato.",
       "columns": {
+        "product": "Prodotto",
         "category": "Categoria",
         "brand": "Marca",
         "description": "Descrizione",
@@ -541,13 +603,11 @@
       "columns": {
         "date": "Data",
         "customer": "Cliente",
-        "number": "Numero/Anno",
+        "number": "Numero",
         "amount": "Importo",
         "status": "Stato"
       },
       "items": {
-        "number": "Numero",
-        "description": "Descrizione",
         "cost": "Costo",
         "saleDate": "Venduto il",
         "price": "Prezzo",
@@ -560,6 +620,8 @@
   "condition": {
     "new": "Nuovo",
     "used": "Usato",
+    "newIcon": "pi pi-star",
+    "usedIcon": "pi pi-history",
     "filter": "Filtro condizione",
     "column": "Condizione"
   },
@@ -648,6 +710,13 @@
       "DELETE": "Eliminazione",
       "ALIGN": "Allineamento brogliaccio",
       "IGNORE": "Differenza ignorata"
+    },
+    "operationIcons": {
+      "CREATE": "pi pi-plus",
+      "UPDATE": "pi pi-pencil",
+      "DELETE": "pi pi-trash",
+      "ALIGN": "pi pi-sync",
+      "IGNORE": "pi pi-eye-slash"
     },
     "entities": {
       "Product": "Prodotto",

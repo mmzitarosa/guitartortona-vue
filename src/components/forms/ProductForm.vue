@@ -360,7 +360,6 @@ const {
   dirty,
   pristine,
   loadProduct,
-  validation,
   handleSubmit,
   handleReset,
   handleClose,

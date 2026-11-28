@@ -21,6 +21,19 @@ export const useLedgerTableConstants = () => {
   const { t } = useI18n()
 
   return {
+    empty: t('ledger.list.empty'),
+    loading: t('ledger.list.loading'),
+    year: t('ledger.list.year'),
+    columns: {
+      date: t('ledger.list.columns.date'),
+      invoice: t('ledger.list.columns.invoice'),
+      description: t('ledger.list.columns.description'),
+      bank: t('ledger.list.columns.bank'),
+      paymentType: t('ledger.list.columns.paymentType'),
+      status: t('ledger.list.columns.status'),
+      receiptNumber: t('ledger.list.columns.receiptNumber'),
+      amount: t('ledger.list.columns.amount'),
+    },
     fromDate: {
       label: t('filters.fromDate.label'),
       messages: {
@@ -53,17 +66,20 @@ export const useLedgerTableConstants = () => {
     status: {
       PENDING: {
         label: t('status.ledgerPending.label'),
+        icon: t('status.ledgerPending.icon'),
         severity: t('status.ledgerPending.severity'),
       },
       COMPLETED: {
         label: t('status.ledgerCompleted.label'),
+        icon: t('status.ledgerCompleted.icon'),
         severity: t('status.ledgerCompleted.severity'),
       },
       ARCHIVED: {
         label: t('status.archived.label'),
+        icon: t('status.archived.icon'),
         severity: t('status.archived.severity'),
       },
-    } as Record<string, { label: string; severity: string }>,
+    } as Record<string, { label: string; icon: string; severity: string }>,
   }
 }
 
@@ -256,6 +272,10 @@ export const useIncomingInvoiceConstants = () => {
       label: t('buttons.reset.label'),
       icon: t('buttons.reset.icon'),
     },
+    confirm: {
+      label: t('buttons.confirm.label'),
+      icon: t('buttons.confirm.icon'),
+    },
     save: {
       label: t('buttons.save.label'),
       icon: t('buttons.save.icon'),
@@ -351,6 +371,9 @@ export const useIncomingInvoiceProductConstants = () => {
         invalid: t('common.messages.priceInvalid'),
       },
     },
+    purchaseDivider: t('common.labels.purchaseDivider'),
+    saleDivider: t('common.labels.saleDivider'),
+    taxedPurchasePrice: t('common.labels.taxedPurchasePrice'),
     quantity: {
       label: t('common.labels.quantity'),
       messages: {
@@ -480,26 +503,64 @@ export const useProductConstants = () => {
 }
 
 /**
+ * Products table constants using i18n
+ */
+export const useProductsTableConstants = () => {
+  const { t } = useI18n()
+
+  return {
+    empty: t('products.list.empty'),
+    loading: t('products.list.loading'),
+    columns: {
+      category: t('products.list.columns.category'),
+      brand: t('products.list.columns.brand'),
+      description: t('products.list.columns.description'),
+      quantity: t('products.list.columns.quantity'),
+      price: t('products.list.columns.price'),
+    },
+    filters: {
+      category: t('products.list.filters.category'),
+      brand: t('products.list.filters.brand'),
+      description: t('products.list.filters.description'),
+    },
+  }
+}
+
+/**
  * IncomingInvoices table constants using i18n
  */
 export const useIncomingInvoicesTableConstants = () => {
   const { t } = useI18n()
 
   return {
+    empty: t('incomingInvoices.list.empty'),
+    loading: t('incomingInvoices.list.loading'),
+    supplierFilter: t('incomingInvoices.list.supplierFilter'),
+    columns: {
+      date: t('incomingInvoices.list.columns.date'),
+      supplier: t('incomingInvoices.list.columns.supplier'),
+      number: t('incomingInvoices.list.columns.number'),
+      amount: t('incomingInvoices.list.columns.amount'),
+      status: t('incomingInvoices.list.columns.status'),
+    },
     draft: {
       label: t('status.draft.label'),
+      icon: t('status.draft.icon'),
       severity: t('status.draft.severity'),
     },
     completed: {
       label: t('status.completed.label'),
+      icon: t('status.completed.icon'),
       severity: t('status.completed.severity'),
     },
     other: {
       label: t('status.other.label'),
+      icon: t('status.other.icon'),
       severity: t('status.other.severity'),
     },
     archived: {
       label: t('status.archived.label'),
+      icon: t('status.archived.icon'),
       severity: t('status.archived.severity'),
     },
   }
@@ -518,10 +579,12 @@ export const useIncomingInvoiceProductsTableConstants = () => {
       empty: t('incomingInvoiceProducts.table.empty'),
       loading: t('incomingInvoiceProducts.table.loading'),
       columns: {
+        product: t('incomingInvoiceProducts.table.columns.product'),
         category: t('incomingInvoiceProducts.table.columns.category'),
         brand: t('incomingInvoiceProducts.table.columns.brand'),
         description: t('incomingInvoiceProducts.table.columns.description'),
         quantity: t('incomingInvoiceProducts.table.columns.quantity'),
+        quantityShort: t('incomingInvoiceProducts.table.columns.quantityShort'),
         purchase: t('incomingInvoiceProducts.table.columns.purchase'),
         amount: t('incomingInvoiceProducts.table.columns.amount'),
         vat: t('incomingInvoiceProducts.table.columns.vat'),
@@ -885,6 +948,7 @@ export const useUsedReceiptConstants = () => {
       subtitle: t('usedReceipt.products.subtitle'),
       empty: t('usedReceipt.products.empty'),
       columns: {
+        product: t('usedReceipt.products.columns.product'),
         category: t('usedReceipt.products.columns.category'),
         brand: t('usedReceipt.products.columns.brand'),
         description: t('usedReceipt.products.columns.description'),
@@ -916,8 +980,6 @@ export const useUsedReceiptsTableConstants = () => {
       status: t('usedReceipt.list.columns.status'),
     },
     item: {
-      number: t('usedReceipt.list.items.number'),
-      description: t('usedReceipt.list.items.description'),
       cost: t('usedReceipt.list.items.cost'),
       saleDate: t('usedReceipt.list.items.saleDate'),
       price: t('usedReceipt.list.items.price'),
@@ -928,18 +990,22 @@ export const useUsedReceiptsTableConstants = () => {
     status: {
       DRAFT: {
         label: t('usedReceipt.status.draft.label'),
+        icon: t('usedReceipt.status.draft.icon'),
         severity: t('usedReceipt.status.draft.severity'),
       },
       PENDING: {
         label: t('usedReceipt.status.pending.label'),
+        icon: t('usedReceipt.status.pending.icon'),
         severity: t('usedReceipt.status.pending.severity'),
       },
       COMPLETED: {
         label: t('usedReceipt.status.completed.label'),
+        icon: t('usedReceipt.status.completed.icon'),
         severity: t('usedReceipt.status.completed.severity'),
       },
       ARCHIVED: {
         label: t('usedReceipt.status.archived.label'),
+        icon: t('usedReceipt.status.archived.icon'),
         severity: t('usedReceipt.status.archived.severity'),
       },
     },
@@ -956,9 +1022,19 @@ export const useConditionConstants = () => {
     column: t('condition.column'),
     filter: t('condition.filter'),
     options: [
-      { value: 'NEW', label: t('condition.new'), severity: 'success' },
-      { value: 'USED', label: t('condition.used'), severity: 'warn' },
-    ] as { value: 'NEW' | 'USED'; label: string; severity: string }[],
+      {
+        value: 'NEW',
+        label: t('condition.new'),
+        icon: t('condition.newIcon'),
+        severity: 'success',
+      },
+      {
+        value: 'USED',
+        label: t('condition.used'),
+        icon: t('condition.usedIcon'),
+        severity: 'warn',
+      },
+    ] as { value: 'NEW' | 'USED'; label: string; icon: string; severity: string }[],
   }
 }
 

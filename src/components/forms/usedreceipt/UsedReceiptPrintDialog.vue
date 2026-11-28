@@ -24,7 +24,11 @@
         <div
           v-if="url"
           class="mx-auto overflow-hidden bg-white p-2 border border-surface-200 shadow-sm"
-          :style="{ boxSizing: 'content-box', width: `${Math.ceil(docWidth * scale)}px`, height: `${Math.ceil(docHeight * scale)}px` }"
+          :style="{
+            boxSizing: 'content-box',
+            width: `${Math.ceil(docWidth * scale)}px`,
+            height: `${Math.ceil(docHeight * scale)}px`,
+          }"
         >
           <iframe
             ref="frame"
@@ -107,7 +111,9 @@ const onResize = () => (viewportHeight.value = window.innerHeight)
 const contentHeight = (doc: Document) => {
   const labels = doc.querySelectorAll('.label')
   if (mode.value === 'receipt' || !labels.length) return doc.documentElement.scrollHeight
-  return Math.ceil(labels[labels.length - 1].getBoundingClientRect().bottom + doc.defaultView!.scrollY)
+  return Math.ceil(
+    labels[labels.length - 1].getBoundingClientRect().bottom + doc.defaultView!.scrollY,
+  )
 }
 
 const measure = () => {

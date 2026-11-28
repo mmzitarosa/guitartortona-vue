@@ -74,7 +74,9 @@
         :label="constants.description.label"
       />
 
-      <Divider align="right" type="dashed" class="!m-0 !mb-1">Acquisto</Divider>
+      <Divider align="right" type="dashed" class="!m-0 !mb-1">{{
+        constants.purchaseDivider
+      }}</Divider>
 
       <div class="grid grid-cols-1 md:grid-cols-4 grid-rows-1 gap-4 col-span-full">
         <InputNumberField
@@ -86,7 +88,7 @@
           :min="1"
         />
 
-        <VatRateField input-id="vat" label="IVA" v-model="model.vat" />
+        <VatRateField input-id="vat" :label="constants.vat.label" v-model="model.vat" />
 
         <div class="md:col-span-2">
           <InputAmountField
@@ -97,11 +99,11 @@
         </div>
       </div>
 
-      <Divider align="right" type="dashed" class="!m-0 !mb-1">Vendita</Divider>
+      <Divider align="right" type="dashed" class="!m-0 !mb-1">{{ constants.saleDivider }}</Divider>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 col-span-full items-center">
         <p class="text-end px-3">
-          {{ taxedPurchasePrice ? 'Acquisto (IVA Inclusa): ' + taxedPurchasePrice : '' }}
+          {{ taxedPurchasePrice ? `${constants.taxedPurchasePrice} ${taxedPurchasePrice}` : '' }}
         </p>
 
         <InputAmountField
@@ -197,7 +199,7 @@
 <script setup lang="ts">
 import { useRoles } from '@/composables/useRoles'
 import { Button, Divider, Fieldset, ProgressBar } from 'primevue'
-import ProductSearch from '@/components/forms/incomininvoice/ProductSearch.vue'
+import ProductSearch from '@/components/forms/incominginvoice/ProductSearch.vue'
 import { computed } from 'vue'
 import InputTextField from '@/components/layout/fields/InputTextField.vue'
 import SelectField from '@/components/layout/fields/SelectField.vue'
@@ -242,11 +244,7 @@ const model = defineModel<IncomingInvoiceProduct>({ required: true })
 
 const { brands, loading: brandsLoading, formatter: brandFormatter } = useBrands()
 
-const {
-  categories,
-  loading: categoriesLoading,
-  getCategoryDepth,
-} = useCategories()
+const { categories, loading: categoriesLoading, getCategoryDepth } = useCategories()
 
 const taxedPurchasePrice = computed(() => {
   if (model.value.purchasePrice && model.value.vat) {

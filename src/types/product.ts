@@ -1,6 +1,5 @@
 import type { Brand } from '@/types/brand'
 import type { Category } from '@/types/category'
-import type { IncomingInvoiceProduct } from '@/types/incomingInvoiceProduct'
 import type { Sale } from '@/types/sale'
 
 export interface Product {

@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import router from '@/router'
-import IncomingInvoiceForm from '@/components/forms/incomininvoice/IncomingInvoiceForm.vue'
+import IncomingInvoiceForm from '@/components/forms/incominginvoice/IncomingInvoiceForm.vue'
 import { useIncomingInvoice } from '@/composables/useIncomingInvoice'
 
 // Usa il composable centralizzato per gestire l'invoice
@@ -29,7 +29,7 @@ const {
   pristine,
   handleSubmit,
   handleClose,
-  handleReset
+  handleReset,
 } = useIncomingInvoice()
 
 const onSubmit = async () => {
@@ -38,14 +38,13 @@ const onSubmit = async () => {
     await router.push({
       name: 'incomingInvoice',
       params: { id: result.id },
-      query: { editable: 'true', from: 'add' }
+      query: { editable: 'true', from: 'add' },
     })
   }
 }
 
 const onClose = async () => {
-  if (await handleClose())
-    router.back()
+  if (await handleClose()) router.back()
 }
 
 const onReset = async () => {

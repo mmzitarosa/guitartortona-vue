@@ -8,14 +8,12 @@
 </template>
 
 <script setup lang="ts">
-
 import { Message } from 'primevue'
 
 interface InputFieldProps {
   invalid?: boolean
-  error?: string,
+  error?: string
 }
 
 defineProps<InputFieldProps>()
-
 </script>

@@ -15,7 +15,6 @@
       class="p-inputwrapper-filled"
       fluid
       @input="(event) => (model = event.value as number | undefined)"
-      v-tooltip="tooltip"
       @update:modelValue="(val) => (model = val === null ? undefined : val)"
     />
   </InputValidationField>
@@ -31,7 +30,6 @@ interface InputAmountFieldProps {
   label: string
   readonly?: boolean
   validation?: { message?: string; valid: boolean }
-  tooltip?: string
   placeholder?: string
 }
 

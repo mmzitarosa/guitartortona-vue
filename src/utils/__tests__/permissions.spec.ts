@@ -84,7 +84,7 @@ describe('ledgerPermissions', () => {
     expect(ledgerPermissions({}, guest)).toMatchObject({ edit: false, archive: false })
   })
 
-  it('solo le righe da confermare si confermano, non se eliminate né dall\'ospite', () => {
+  it("solo le righe da confermare si confermano, non se eliminate né dall'ospite", () => {
     for (const roles of [operator, admin]) {
       expect(ledgerPermissions({ status: 'PENDING' }, roles).confirm).toBe(true)
       expect(ledgerPermissions({ status: 'COMPLETED' }, roles).confirm).toBe(false)

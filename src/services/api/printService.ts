@@ -22,7 +22,8 @@ export async function printPageInFrame(
   const url = await fetchPrintPageUrl(path, params)
   const frame = document.createElement('iframe')
   frame.setAttribute('aria-hidden', 'true')
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'
+  frame.style.cssText =
+    'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'
 
   let cleaned = false
   const cleanup = () => {

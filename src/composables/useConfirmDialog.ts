@@ -1,5 +1,5 @@
 import { useConfirm, useToast } from 'primevue'
-import { getApiErrorMessage } from '@/utils/errorHandler'
+import { type ApiErrorLike, getApiErrorMessage } from '@/utils/errorHandler'
 
 export interface ConfirmDialogParams<T> {
   header: string
@@ -43,17 +43,24 @@ export const useConfirmDialog = () => {
                 life: 3000,
               })
             resolve(result)
-          } catch (err: any) {
+          } catch (caught) {
+            const err = caught as ApiErrorLike
             toast.add({
               severity: 'error',
               summary: err?.response ? 'Errore' : err?.name || 'Errore',
-              detail: getApiErrorMessage(err) || err?.response?.data?.message || err?.message || 'Si è verificato un errore',
+              detail:
+                getApiErrorMessage(err) ||
+                err?.response?.data?.message ||
+                err?.message ||
+                'Si è verificato un errore',
               life: 6000,
             })
-            error(err)
+            error(caught)
           }
         },
-        reject: () => {resolve(undefined)},
+        reject: () => {
+          resolve(undefined)
+        },
       })
     })
   }

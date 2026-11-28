@@ -12,19 +12,22 @@ export interface ResolverResult {
 /**
  * Form field mapping types
  */
-export interface FieldMapping<T> {
+export interface FieldMapping {
   key: string
   label: string
+  // `any` voluto: ogni campo ha un valore di tipo diverso e le callback lo dichiarano esplicitamente
+  /* eslint-disable @typescript-eslint/no-explicit-any */
   getter?: (v: any) => unknown
   labeler?: (v: any) => unknown
   validator?: (v: any) => { message?: string } | undefined
+  /* eslint-enable @typescript-eslint/no-explicit-any */
   defaultValue?: boolean
 }
 
 /**
  * Form options interface
  */
-export type FormOptions<T, R = T> = ValidationFormOptions<T> & {
+export type FormOptions<T, R = T> = ValidationFormOptions & {
   initialValue?: T
   getById?: (id: number) => Promise<T>
   create?: (item: T) => Promise<R>
@@ -41,13 +44,13 @@ export type FormOptions<T, R = T> = ValidationFormOptions<T> & {
  * Submit Form options interface
  */
 export interface SubmitFormOptions<T, R> {
-  fieldMappings: FieldMapping<T>[]
+  fieldMappings: FieldMapping[]
   onSubmit: (item: T) => R
 }
 
 /**
  * Generic Form options interface
  */
-export interface ValidationFormOptions<T> {
-  fieldMappings: FieldMapping<T>[]
+export interface ValidationFormOptions {
+  fieldMappings: FieldMapping[]
 }

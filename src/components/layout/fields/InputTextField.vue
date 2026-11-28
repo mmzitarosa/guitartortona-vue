@@ -1,6 +1,14 @@
 <template>
   <InputValidationField :inputId :label :invalid :error="validation?.message">
-    <InputText v-model="model" :id="inputId" :readonly :invalid class="p-filled" fluid :placeholder />
+    <InputText
+      v-model="model"
+      :id="inputId"
+      :readonly
+      :invalid
+      class="p-filled"
+      fluid
+      :placeholder
+    />
   </InputValidationField>
 </template>
 

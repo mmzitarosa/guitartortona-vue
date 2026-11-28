@@ -164,7 +164,8 @@ const onEdit = () => {
 }
 
 const onArchive = async () => {
-  const hadLedgerRow = isAdmin && !!usedReceipt.value.ledgerEntryId && !usedReceipt.value.ledgerEntryArchived
+  const hadLedgerRow =
+    isAdmin && !!usedReceipt.value.ledgerEntryId && !usedReceipt.value.ledgerEntryArchived
   if (!(await handleArchive())) return
   if (hadLedgerRow) {
     // L'archiviazione svuota il form: ricarico la ricevuta per sapere se c'è una scelta da fare sul brogliaccio

@@ -1,12 +1,5 @@
 <template>
-  <ProductForm
-    :editable
-    :id
-    @submit="onSubmit"
-    @close="onClose"
-    @edit="onEdit"
-  >
-  </ProductForm>
+  <ProductForm :editable :id @submit="onSubmit" @close="onClose" @edit="onEdit"> </ProductForm>
 </template>
 
 <script setup lang="ts">
