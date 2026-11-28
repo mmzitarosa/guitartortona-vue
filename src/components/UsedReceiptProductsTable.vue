@@ -15,7 +15,7 @@
            alla registrazione -->
       <Column
         v-if="registered"
-        class="w-[12%]"
+        class="w-[22%] md:w-[12%]"
         bodyClass="truncate"
         :header="constants.columns.number"
       >
@@ -25,7 +25,7 @@
       </Column>
 
       <Column
-        :class="registered ? 'w-[44%]' : 'w-[56%]'"
+        :class="registered ? 'w-[48%] md:w-[44%]' : 'w-[70%] md:w-[56%]'"
         bodyClass="truncate"
         :header="constants.columns.product"
       >
@@ -36,11 +36,13 @@
           <p class="truncate" v-tooltip.top="productLabel(data)" v-tooltip-if-truncated>
             {{ productLabel(data) }}
           </p>
+          <!-- IVA e vendita sono secondarie: sotto md non hanno colonna -->
+          <p class="truncate text-xs text-muted-color md:hidden">{{ secondaryInfo(data) }}</p>
         </template>
       </Column>
 
       <Column
-        class="w-[18%]"
+        class="w-[30%] md:w-[18%]"
         bodyClass="truncate"
         bodyStyle="text-align:right"
         :pt="{ columnHeaderContent: { class: 'justify-end' } }"
@@ -53,6 +55,8 @@
 
       <Column
         class="w-[10%]"
+        headerClass="hidden md:table-cell"
+        bodyClass="hidden md:table-cell"
         bodyStyle="text-align:center"
         :pt="{ columnHeaderContent: { class: 'justify-center' } }"
         :header="constants.columns.vat"
@@ -64,7 +68,8 @@
 
       <Column
         class="w-[16%]"
-        bodyClass="truncate"
+        headerClass="hidden md:table-cell"
+        bodyClass="hidden truncate md:table-cell"
         bodyStyle="text-align:right"
         :pt="{ columnHeaderContent: { class: 'justify-end' } }"
         :header="constants.columns.sale"
@@ -75,10 +80,10 @@
       </Column>
     </DataTable>
 
-    <!-- Il totale sta fuori dalla tabella: non dipende dalle colonne visibili -->
-    <dl class="mt-4 flex justify-end gap-2 font-semibold">
-      <dt>{{ constants.total }}</dt>
-      <dd>{{ formatCurrency(total) }}</dd>
+    <!-- Il totale sta fuori dalla tabella ma sotto la colonna dell'importo: stesse larghezze e padding -->
+    <dl class="mt-2 flex px-2 py-1 text-sm">
+      <dt class="w-[70%] md:w-[56%]">{{ constants.total }}</dt>
+      <dd class="w-[30%] text-right tabular-nums md:w-[18%]">{{ formatCurrency(total) }}</dd>
     </dl>
   </div>
 </template>
@@ -117,6 +122,14 @@ const registered = computed(() => props.receipt.status === 'COMPLETED')
 
 const productLabel = (item: UsedReceiptProductLight): string =>
   [getBrand(item.product?.brandId)?.name, item.product?.description].filter(Boolean).join(' · ')
+
+const secondaryInfo = (item: UsedReceiptProductLight): string =>
+  [
+    `${constants.columns.vat} ${item.vat ?? 0}%`,
+    item.product?.price && `${constants.columns.sale} ${formatCurrency(item.product.price)}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 const onView = (product: UsedReceiptProductLight) => emit('view', product)
 </script>

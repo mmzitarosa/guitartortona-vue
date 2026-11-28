@@ -15,48 +15,40 @@
         :expandedRows
         :loading
         rowHover
-        :globalFilterFields="['customer', 'status']"
         selectionMode="single"
         @rowSelect="onRowSelect"
       >
         <template #header>
-          <div class="flex flex-wrap items-center justify-between gap-4">
+          <ListFilterBar
+            v-model="_view"
+            :hasFilters="!!(_status || _customer || _archived)"
+            :options="viewOptions"
+            @clear="onFilter(undefined, undefined, false)"
+          >
             <SelectField
               v-model="_customer"
               inputId="customer"
               :options="customerNames"
-              optionValue="name"
-              optionLabel="name"
+              optionValue="label"
+              optionLabel="label"
               showClear
               :label="constants.customerFilter"
-              class="w-64"
+              class="w-full md:w-64"
             />
-
-            <ListFilterActions
-              v-model="_view"
-              :hasFilters="!!(_status || _customer || _archived)"
-              :options="viewOptions"
-              @clear="onFilter(undefined, undefined, false)"
-            />
-          </div>
+          </ListFilterBar>
         </template>
         <template #empty>{{ constants.empty }}</template>
         <template #loading>{{ constants.loading }}</template>
-        <Column
-          class="w-[14%]"
-          headerClass="hidden md:table-cell"
-          bodyClass="hidden truncate md:table-cell"
-          :header="constants.columns.date"
-          ><template #body="{ data }">{{ formatDate(data.date) }}</template></Column
-        >
-        <Column
-          field="number"
-          class="w-[18%]"
-          headerClass="hidden md:table-cell"
-          bodyClass="hidden truncate md:table-cell"
-          :header="constants.columns.number"
-        ></Column>
-        <Column class="w-[84%] md:w-[40%]" bodyClass="truncate">
+        <Column class="w-[18%]" headerClass="hidden md:table-cell" bodyClass="hidden md:table-cell">
+          <template #header>
+            <span class="p-datatable-column-title">{{ constants.columns.number }}</span>
+          </template>
+          <template #body="{ data }">
+            <p class="truncate">{{ data.number }}</p>
+            <p class="truncate text-xs text-muted-color">{{ formatDate(data.date) }}</p>
+          </template>
+        </Column>
+        <Column class="w-[50%] md:w-[46%]" bodyClass="truncate">
           <template #header>
             <FilterColumnHeader
               :label="constants.columns.customer"
@@ -66,6 +58,10 @@
           </template>
 
           <template #body="{ data }">
+            <!-- Sotto md data e numero non hanno colonna propria: stanno sopra il cliente, nello stesso ordine -->
+            <p class="truncate text-xs text-muted-color md:hidden">
+              {{ [data.number, formatDate(data.date)].filter(Boolean).join(' • ') }}
+            </p>
             <p
               v-if="data.customer"
               class="truncate"
@@ -74,19 +70,16 @@
             >
               {{ data.customer }}
             </p>
-            <!-- Sotto md data e importo non hanno colonna propria: vivono sotto il cliente -->
-            <p class="truncate text-xs text-muted-color md:hidden">
-              {{ formatDate(data.date) }}
-              <template v-if="data.amount"> · {{ formatCurrency(data.amount) }}</template>
+            <p v-if="data.customerCity" class="truncate text-xs text-muted-color">
+              {{ data.customerCity }}
             </p>
           </template>
         </Column>
         <Column
-          class="w-[16%]"
-          headerClass="hidden md:table-cell"
-          bodyClass="hidden truncate md:table-cell"
-          bodyStyle="text-align:right"
-          :pt="{ columnHeaderContent: { class: 'justify-end' } }"
+          class="w-[34%] md:w-[22%]"
+          bodyClass="truncate"
+          bodyStyle="text-align:right; padding-right:1.5rem"
+          :pt="{ columnHeaderContent: { class: 'justify-end pr-4' } }"
           :header="constants.columns.amount"
         >
           <template #body="{ data }">
@@ -95,7 +88,7 @@
         </Column>
         <Column
           field="status"
-          class="w-[16%] md:w-[12%]"
+          class="w-[16%] md:w-[14%]"
           bodyStyle="text-align:center"
           :showFilterMatchModes="false"
           :showClearButton="false"
@@ -117,57 +110,90 @@
             />
           </template>
         </Column>
-        <!-- I prodotti della ricevuta sono sempre visibili: nessun comando per comprimere -->
+        <!-- I prodotti della ricevuta sono sempre visibili: nessun comando per comprimere.
+             Ogni prodotto è una griglia con le stesse colonne della tabella: acquisto e prezzo stanno
+             incolonnati sotto l'importo, il margine sotto lo stato -->
         <template #expansion="{ data }">
           <div v-if="data.items?.length" class="pb-2 text-sm min-w-0">
             <div
               v-for="item in data.items"
               :key="item.id"
-              class="cursor-pointer rounded -mx-2 px-2 py-1 hover:bg-surface-100 dark:hover:bg-surface-800"
+              class="-mx-2 grid cursor-pointer grid-cols-[minmax(0,1fr)_34%_16%] items-baseline rounded py-1 hover:bg-surface-100 md:grid-cols-[minmax(0,1fr)_22%_14%] dark:hover:bg-surface-800"
               @click.stop="emit('productSelect', item.productId)"
             >
-              <div class="flex items-baseline gap-4">
-                <span class="w-16 shrink-0 font-medium">{{ item.reference }}</span>
-                <span
-                  class="min-w-0 grow truncate"
-                  v-tooltip.top="itemDescription(item)"
-                  v-tooltip-if-truncated
-                  >{{ itemDescription(item) }}</span
-                >
-                <span class="flex w-36 shrink-0 justify-between tabular-nums">
-                  <span class="text-xs text-muted-color">{{ constants.item.cost }}</span>
-                  {{ formatCurrency(item.cost) }}
+              <!-- Numero | categoria (piccola) sopra e "marca · descrizione" sotto -->
+              <div class="flex items-center gap-4 px-2">
+                <span class="w-14 shrink-0 font-medium md:w-16">{{ item.reference }}</span>
+                <span class="min-w-0 grow">
+                  <span class="block truncate text-xs text-muted-color">{{ item.category }}</span>
+                  <span
+                    class="block truncate"
+                    v-tooltip.top="itemLabel(item)"
+                    v-tooltip-if-truncated
+                    >{{ itemLabel(item) }}</span
+                  >
                 </span>
               </div>
-              <!-- Dati di vendita (solo a prodotto venduto): data, scontrino, margine e IVA nelle stesse
-                   colonne anche se qualcuno manca; il prezzo ha lo stesso blocco del costo, così le etichette si allineano -->
-              <div v-if="item.saleDate" class="flex items-baseline gap-4 text-xs text-muted-color">
-                <span class="w-16 shrink-0"></span>
-                <div
-                  class="grid min-w-0 grow grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,0.5fr)] gap-x-4"
-                >
-                  <span class="truncate">{{ constants.item.saleDate }} {{ item.saleDate }}</span>
-                  <span class="truncate">
-                    <template v-if="item.saleReceipt"
-                      >{{ constants.item.receipt }} {{ item.saleReceipt }}</template
-                    >
-                  </span>
-                  <span
-                    class="truncate tabular-nums"
-                    :class="(item.margin ?? 0) < 0 ? 'text-red-500' : 'text-green-600'"
-                    >{{ constants.item.margin }} {{ formatCurrency(item.margin) }}</span
+              <span class="flex justify-between gap-2 pl-2 pr-6 tabular-nums md:max-lg:justify-end">
+                <span class="text-xs text-muted-color md:max-lg:hidden">{{
+                  constants.item.cost
+                }}</span>
+                {{ formatCurrency(item.cost) }}
+              </span>
+              <span></span>
+
+              <!-- Dati di vendita (solo a prodotto venduto), nell'ordine: venduto il, scontrino, IVA, prezzo, margine.
+                   Sotto md la riga si divide in due: data e scontrino, poi IVA e margine -->
+              <template v-if="item.saleDate">
+                <div class="min-w-0 px-2 text-xs text-muted-color md:pl-[5.5rem]">
+                  <div
+                    class="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.6fr)] gap-x-4 md:grid"
                   >
-                  <span class="truncate">
-                    <template v-if="item.saleVat != null"
-                      >{{ constants.item.vat }} {{ item.saleVat }}%</template
+                    <span class="truncate whitespace-nowrap"
+                      >{{ constants.item.saleDate }} {{ item.saleDate }}</span
                     >
-                  </span>
+                    <span class="truncate whitespace-nowrap">
+                      <template v-if="item.saleReceipt"
+                        >{{ constants.item.receipt }} {{ item.saleReceipt }}</template
+                      >
+                    </span>
+                    <span class="truncate whitespace-nowrap">
+                      <template v-if="item.saleVat != null"
+                        >{{ constants.item.vat }} {{ item.saleVat }}%</template
+                      >
+                    </span>
+                  </div>
+                  <div class="md:hidden">
+                    <p class="truncate">
+                      {{ constants.item.saleDate }} {{ item.saleDate
+                      }}<template v-if="item.saleReceipt">
+                        • {{ constants.item.receipt }} {{ item.saleReceipt }}</template
+                      >
+                    </p>
+                    <p class="truncate tabular-nums">
+                      <template v-if="item.saleVat != null"
+                        >{{ constants.item.vat }} {{ item.saleVat }}% •
+                      </template>
+                      <span :class="marginClass(item)"
+                        >{{ constants.item.margin }} {{ formatCurrency(item.margin) }}</span
+                      >
+                    </p>
+                  </div>
                 </div>
-                <span class="flex w-36 shrink-0 justify-between tabular-nums">
-                  <span>{{ constants.item.price }}</span>
+                <span
+                  class="flex justify-between gap-2 pl-2 pr-6 text-xs tabular-nums text-muted-color md:max-lg:justify-end"
+                >
+                  <span class="md:max-lg:hidden">{{ constants.item.price }}</span>
                   <span>{{ formatCurrency(item.salePrice) }}</span>
                 </span>
-              </div>
+                <span
+                  class="hidden truncate whitespace-nowrap px-2 text-xs tabular-nums md:block"
+                  :class="marginClass(item)"
+                >
+                  <span class="hidden xl:inline">{{ constants.item.margin }}&nbsp;</span
+                  >{{ formatCurrency(item.margin) }}
+                </span>
+              </template>
             </div>
           </div>
         </template>
@@ -194,14 +220,21 @@ import { useUsedReceiptsTableConstants } from '@/utils/i18nConstants'
 import { useRoles } from '@/composables/useRoles'
 import { formatDate } from '@/utils/dateUtils'
 import { formatCurrency } from '@/utils/currencyUtils'
-import type { UsedReceiptLightItem } from '@/types/usedReceipt'
+import type { UsedReceiptLight, UsedReceiptLightItem } from '@/types/usedReceipt'
 import SelectField from '@/components/layout/fields/SelectField.vue'
-import ListFilterActions from '@/components/layout/ListFilterActions.vue'
+import ListFilterBar from '@/components/layout/ListFilterBar.vue'
 
 const constants = useUsedReceiptsTableConstants()
 
-const { usedReceipts, archivedReceipts, totalArchived, totalDrafts, loadUsedReceipts, loading } =
-  useUsedReceiptsTable()
+const {
+  usedReceipts,
+  archivedReceipts,
+  totalArchived,
+  totalDrafts,
+  totalPending,
+  loadUsedReceipts,
+  loading,
+} = useUsedReceiptsTable()
 const { isAdmin } = useRoles()
 
 const props = defineProps<{
@@ -230,7 +263,6 @@ const onRowSelect = (data: DataTableRowSelectEvent): void => {
 
 const filters = computed(
   (): DataTableFilterMeta => ({
-    customer: { value: props.filter.customer, matchMode: FilterMatchMode.EQUALS },
     status: { value: props.filter.status, matchMode: FilterMatchMode.EQUALS },
   }),
 )
@@ -240,7 +272,20 @@ const _archived = computed({
   set: (value: boolean): void => onFilter(_customer.value, _status.value, value),
 })
 
-const rows = computed(() => (_archived.value ? archivedReceipts.value : usedReceipts.value))
+const listedReceipts = computed(() =>
+  _archived.value ? archivedReceipts.value : usedReceipts.value,
+)
+
+// "Cognome Nome - Città": identifica il cliente anche in caso di omonimia
+const customerLabel = (receipt: UsedReceiptLight) =>
+  [receipt.customer, receipt.customerCity].filter(Boolean).join(' - ')
+
+// Il filtro cliente non è legato a una colonna della tabella: si applica qui
+const rows = computed(() =>
+  _customer.value
+    ? listedReceipts.value.filter((receipt) => customerLabel(receipt) === _customer.value)
+    : listedReceipts.value,
+)
 
 // Nell'elenco delle eliminate lo stato mostrato è sempre "eliminata"
 const statusOf = (data: { status: string }) =>
@@ -250,18 +295,17 @@ const expandedRows = computed(() =>
   Object.fromEntries(rows.value.map((receipt) => [receipt.id, true])),
 )
 
-const itemDescription = (item: UsedReceiptLightItem) =>
-  [item.category, item.brand, item.description].filter(Boolean).join(' · ')
+const marginClass = (item: UsedReceiptLightItem) =>
+  (item.margin ?? 0) < 0 ? 'text-red-500' : 'text-green-600'
+
+const itemLabel = (item: UsedReceiptLightItem) =>
+  [item.brand, item.description].filter(Boolean).join(' · ')
 
 // Il filtro cliente offre i nomi presenti nell'elenco visualizzato
 const customerNames = computed(() =>
-  [
-    ...new Set(
-      rows.value.map((receipt) => receipt.customer).filter((name): name is string => !!name),
-    ),
-  ]
+  [...new Set(listedReceipts.value.map(customerLabel).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b))
-    .map((name) => ({ name })),
+    .map((label) => ({ label })),
 )
 
 const _customer = computed({
@@ -274,7 +318,7 @@ const _status = computed({
   set: (value?: string): void => onFilter(_customer.value, value, _archived.value),
 })
 
-// Un solo filtro per la vista: bozze/da confermare ed eliminate si escludono a vicenda
+// Un solo filtro per la vista: bozze, confermate ed eliminate si escludono a vicenda
 const _view = computed({
   get: (): string | undefined => (_archived.value ? 'ARCHIVED' : _status.value || undefined),
   set: (v?: string): void =>
@@ -286,12 +330,21 @@ const viewOptions = computed(() =>
     {
       value: 'DRAFT',
       severity: constants.status.DRAFT.severity,
+      icon: constants.status.DRAFT.icon,
       label: constants.status.DRAFT.label + ' (' + totalDrafts.value + ')',
       show: totalDrafts.value > 0,
     },
     {
+      value: 'PENDING',
+      severity: constants.status.PENDING.severity,
+      icon: constants.status.PENDING.icon,
+      label: constants.status.PENDING.label + ' (' + totalPending.value + ')',
+      show: totalPending.value > 0,
+    },
+    {
       value: 'ARCHIVED',
       severity: constants.status.ARCHIVED.severity,
+      icon: constants.status.ARCHIVED.icon,
       label: constants.status.ARCHIVED.label + ' (' + totalArchived.value + ')',
       show: isAdmin && totalArchived.value > 0,
     },

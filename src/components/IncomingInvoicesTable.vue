@@ -1,7 +1,6 @@
 <template>
   <Card>
     <template #content>
-      <!-- TODO Da telefono fa un po' cagare -->
       <DataTable
         tableStyle="table-layout: fixed"
         class="table-dense"
@@ -19,7 +18,12 @@
         @rowSelect="onRowSelect"
       >
         <template #header>
-          <div class="flex flex-wrap items-center justify-between gap-4">
+          <ListFilterBar
+            v-model="_view"
+            :hasFilters="!!(_status || _supplierId || _archived)"
+            :options="viewOptions"
+            @clear="onFilter(undefined, undefined, false)"
+          >
             <SelectField
               v-model="_supplierId"
               inputId="supplier"
@@ -29,27 +33,22 @@
               showClear
               :loading="suppliersLoading"
               :label="constants.supplierFilter"
-              class="w-64"
+              class="w-full md:w-64"
             />
-
-            <ListFilterActions
-              v-model="_view"
-              :hasFilters="!!(_status || _supplierId || _archived)"
-              :options="viewOptions"
-              @clear="onFilter(undefined, undefined, false)"
-            />
-          </div>
+          </ListFilterBar>
         </template>
         <template #empty>{{ constants.empty }}</template>
         <template #loading>{{ constants.loading }}</template>
-        <Column
-          class="w-[15%]"
-          headerClass="hidden md:table-cell"
-          bodyClass="hidden truncate md:table-cell"
-          :header="constants.columns.date"
-          ><template #body="{ data }">{{ formatDate(data.date) }}</template></Column
-        >
-        <Column class="w-[84%] md:w-[38%]" bodyClass="truncate">
+        <Column class="w-[16%]" headerClass="hidden md:table-cell" bodyClass="hidden md:table-cell">
+          <template #header>
+            <span class="p-datatable-column-title">{{ constants.columns.invoice }}</span>
+          </template>
+          <template #body="{ data }">
+            <p class="truncate">{{ data.number }}</p>
+            <p class="truncate text-xs text-muted-color">{{ formatDate(data.date) }}</p>
+          </template>
+        </Column>
+        <Column class="w-[50%] md:w-[36%]" bodyClass="truncate">
           <template #header>
             <FilterColumnHeader
               :label="constants.columns.supplier"
@@ -59,6 +58,10 @@
           </template>
 
           <template #body="{ data }">
+            <!-- Sotto md data e numero non hanno colonna propria: stanno sopra il fornitore, nello stesso ordine -->
+            <p class="truncate text-xs text-muted-color md:hidden">
+              {{ [data.number, formatDate(data.date)].filter(Boolean).join(' • ') }}
+            </p>
             <p
               v-if="data.supplierId"
               class="truncate"
@@ -67,29 +70,23 @@
             >
               {{ getSupplierName(data.supplierId) }}
             </p>
-            <!-- Sotto md numero, data e importo non hanno colonna propria: vivono sotto il fornitore -->
-            <p class="truncate text-xs text-muted-color md:hidden">
-              {{
-                [data.number, formatDate(data.date), data.amount && formatCurrency(data.amount)]
-                  .filter(Boolean)
-                  .join(' · ')
-              }}
-            </p>
           </template>
         </Column>
         <Column
-          field="number"
-          class="w-[19%]"
+          class="w-[12%]"
           headerClass="hidden md:table-cell"
-          bodyClass="hidden truncate md:table-cell"
-          :header="constants.columns.number"
-        ></Column>
-        <Column
-          class="w-[16%]"
-          headerClass="hidden md:table-cell"
-          bodyClass="hidden truncate md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="constants.columns.quantity"
           bodyStyle="text-align:right"
           :pt="{ columnHeaderContent: { class: 'justify-end' } }"
+        >
+          <template #body="{ data }">{{ data.quantity }}</template>
+        </Column>
+        <Column
+          class="w-[34%] md:w-[22%]"
+          bodyClass="truncate"
+          bodyStyle="text-align:right; padding-right:1.5rem"
+          :pt="{ columnHeaderContent: { class: 'justify-end pr-4' } }"
           :header="constants.columns.amount"
         >
           <template #body="{ data }">
@@ -98,7 +95,7 @@
         </Column>
         <Column
           field="status"
-          class="w-[16%] md:w-[12%]"
+          class="w-[16%] md:w-[14%]"
           bodyStyle="text-align:center"
           :showFilterMatchModes="false"
           :showClearButton="false"
@@ -142,7 +139,7 @@ import { FilterMatchMode } from '@primevue/core/api'
 import { formatDate } from '@/utils/dateUtils'
 import { formatCurrency } from '@/utils/currencyUtils'
 import SelectField from '@/components/layout/fields/SelectField.vue'
-import ListFilterActions from '@/components/layout/ListFilterActions.vue'
+import ListFilterBar from '@/components/layout/ListFilterBar.vue'
 
 const constants = useIncomingInvoicesTableConstants()
 
@@ -242,12 +239,14 @@ const viewOptions = computed(() =>
     {
       value: 'DRAFT',
       severity: constants.draft.severity,
+      icon: constants.draft.icon,
       label: constants.draft.label + ' (' + totalDrafts.value + ')',
       show: totalDrafts.value > 0,
     },
     {
       value: 'ARCHIVED',
       severity: constants.archived.severity,
+      icon: constants.archived.icon,
       label: constants.archived.label + ' (' + totalArchived.value + ')',
       show: isAdmin && totalArchived.value > 0,
     },

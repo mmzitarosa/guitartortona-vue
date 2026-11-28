@@ -2,39 +2,38 @@
   <Card class="min-w-0">
     <template #title>{{ t('audit.title') }}</template>
     <template #content>
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <div class="flex flex-wrap items-center gap-4">
-          <InputTextField
-            v-model="form.username"
-            inputId="audit-user"
-            :label="t('audit.filters.user')"
-            class="w-48"
-          />
-          <SelectField
-            v-model="form.entityType"
-            inputId="audit-entity"
-            :options="entityOptions"
-            optionValue="value"
-            optionLabel="label"
-            showClear
-            :label="t('audit.filters.entity')"
-            class="w-56"
-          />
-          <InputDateField
-            v-model="form.from"
-            inputId="audit-from"
-            :label="t('audit.filters.from')"
-            clearable
-          />
-          <InputDateField
-            v-model="form.to"
-            inputId="audit-to"
-            :label="t('audit.filters.to')"
-            clearable
-          />
-        </div>
-
-        <ListFilterActions :hasFilters @clear="onReset">
+      <ListFilterBar :hasFilters class="mb-4" @clear="onReset">
+        <InputTextField
+          v-model="form.username"
+          inputId="audit-user"
+          :label="t('audit.filters.user')"
+          class="w-full md:w-48"
+        />
+        <SelectField
+          v-model="form.entityType"
+          inputId="audit-entity"
+          :options="entityOptions"
+          optionValue="value"
+          optionLabel="label"
+          showClear
+          :label="t('audit.filters.entity')"
+          class="w-full md:w-56"
+        />
+        <InputDateField
+          v-model="form.from"
+          inputId="audit-from"
+          :label="t('audit.filters.from')"
+          clearable
+          class="w-full md:w-56"
+        />
+        <InputDateField
+          v-model="form.to"
+          inputId="audit-to"
+          :label="t('audit.filters.to')"
+          clearable
+          class="w-full md:w-56"
+        />
+        <template #state>
           <SelectField
             v-model="form.operation"
             inputId="audit-operation"
@@ -44,10 +43,11 @@
             showClear
             :label="t('audit.filters.operation')"
             :optionSeverity="(option) => severity(option.value)"
-            class="w-56"
+            :optionIcon="(option) => t(`audit.operationIcons.${option.value}`)"
+            class="w-full md:w-56"
           />
-        </ListFilterActions>
-      </div>
+        </template>
+      </ListFilterBar>
 
       <DataTable
         :value="rows"
@@ -69,7 +69,7 @@
         <template #empty>{{ t('audit.empty') }}</template>
         <!-- Data, campo e valore nuovo sono i dati che interessano: hanno più spazio e peso.
              Utente e operazione sono contesto e stanno in colonne più compatte -->
-        <Column class="w-[26%] md:w-[13%]">
+        <Column class="w-[31%] md:w-[13%]">
           <template #header>
             <FilterColumnHeader
               :label="t('audit.columns.date')"
@@ -82,7 +82,7 @@
             <p class="truncate text-xs text-muted-color">{{ formatTime(data.date) }}</p>
           </template>
         </Column>
-        <Column class="w-[32%] md:w-[17%]">
+        <Column class="w-[55%] md:w-[17%]">
           <template #header>
             <FilterColumnHeader
               :label="`${t('audit.columns.entity')} / ${t('audit.columns.user').toLowerCase()}`"
@@ -101,6 +101,10 @@
             </RouterLink>
             <p v-else class="truncate">{{ entityLabel(data.entityType) }} #{{ data.entityId }}</p>
             <p class="truncate text-xs text-muted-color">{{ data.username }}</p>
+            <!-- Sotto md campo e valori non hanno colonna propria: stanno sotto utente, nell'ordine della tabella larga -->
+            <p v-if="data.field" class="truncate text-xs text-muted-color md:hidden">
+              {{ fieldLabel(data.field) }}: {{ data.oldValue }} → {{ data.newValue }}
+            </p>
           </template>
         </Column>
         <Column
@@ -127,12 +131,13 @@
             </span>
           </template>
         </Column>
-        <Column class="w-[28%] md:w-[22%] xl:w-[20%]" :header="t('audit.columns.newValue')">
+        <Column
+          class="w-[22%] xl:w-[20%]"
+          headerClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell"
+          :header="t('audit.columns.newValue')"
+        >
           <template #body="{ data }">
-            <!-- Sotto md il campo non ha colonna propria: sta sopra il nuovo valore -->
-            <p v-if="data.field" class="truncate text-xs text-muted-color md:hidden">
-              {{ fieldLabel(data.field) }}
-            </p>
             <span class="line-clamp-2 break-words font-medium">
               {{ data.field ? data.newValue : '' }}
             </span>
@@ -206,7 +211,7 @@ import FilterColumnHeader from '@/components/layout/FilterColumnHeader.vue'
 import InputDateField from '@/components/layout/fields/InputDateField.vue'
 import InputTextField from '@/components/layout/fields/InputTextField.vue'
 import SelectField from '@/components/layout/fields/SelectField.vue'
-import ListFilterActions from '@/components/layout/ListFilterActions.vue'
+import ListFilterBar from '@/components/layout/ListFilterBar.vue'
 import { getAuditLog } from '@/services/api/auditService'
 import { useErrorHandler } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/dateUtils'

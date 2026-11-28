@@ -1,5 +1,12 @@
 <template>
-  <ProductsTable :filter @page="onPage" @rowSelect="onRowSelect" @filter="onFilter"></ProductsTable>
+  <ProductsTable
+    :filter
+    @page="onPage"
+    @rowSelect="onRowSelect"
+    @filter="onFilter"
+    @clear="onClear"
+    @clearSearch="onClearSearch"
+  ></ProductsTable>
 </template>
 
 <script setup lang="ts">
@@ -74,6 +81,19 @@ const onFilter = (
       search: route.query.search,
       available: String(available),
     },
+  })
+}
+
+// Rimuove tutti i filtri e la ricerca, compreso il filtro sui disponibili (attivo di default,
+// quindi va indicato esplicitamente come disattivato)
+const onClear = () => {
+  router.replace({ query: { available: 'false' } })
+}
+
+// Rimuove la ricerca della barra e i filtri di categoria, marca e descrizione; resta lo stato
+const onClearSearch = () => {
+  router.replace({
+    query: { condition: filter.value.condition, available: String(filter.value.available) },
   })
 }
 </script>

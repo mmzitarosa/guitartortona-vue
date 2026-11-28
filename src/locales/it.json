@@ -254,8 +254,8 @@
       "severity": "secondary"
     },
     "ledgerPending": {
-      "label": "Da confermare",
-      "icon": "pi pi-clock",
+      "label": "Bozza",
+      "icon": "pi pi-pencil",
       "severity": "warn"
     },
     "ledgerCompleted": {
@@ -267,13 +267,15 @@
   "cards": {
     "newRecord": {
       "title": "Nuovo Record",
+      "titleExisting": "Record",
       "subtitle": "Dati Record",
       "archivedMessage": "Riga eliminata. Per modificarla ripristinala prima.",
-      "pendingMessage": "Riga da confermare: generata da un altro documento, non ancora verificata.",
+      "pendingMessage": "Riga in bozza: generata da un altro documento, non ancora verificata.",
       "receiptLinkLabel": "Vedi la ricevuta"
     },
     "newInvoice": {
       "title": "Nuova Fattura",
+      "titleExisting": "Fattura",
       "subtitle": "Dati Fattura",
       "archivedMessage": "Fattura eliminata. Per modificarla ripristinala prima."
     },
@@ -347,7 +349,8 @@
   },
   "customers": {
     "title": "Anagrafica clienti",
-    "search": "Cerca per nome, città o documento",
+    "search": "Nome, città o documento",
+    "searchLabel": "Cerca cliente",
     "empty": "Nessun cliente trovato.",
     "loading": "Caricando i clienti...",
     "columns": {
@@ -395,8 +398,10 @@
       "supplierFilter": "Filtro per Fornitore",
       "columns": {
         "date": "Data",
+        "invoice": "Fattura",
         "supplier": "Fornitore",
         "number": "Numero",
+        "quantity": "Prodotti",
         "amount": "Importo",
         "status": "Stato"
       }
@@ -424,16 +429,12 @@
       "empty": "Nessun prodotto trovato.",
       "loading": "Caricando i prodotti...",
       "columns": {
-        "category": "Categoria",
-        "brand": "Marca",
-        "description": "Descrizione",
+        "product": "Prodotto",
         "quantity": "Quantità",
         "price": "Prezzo"
       },
       "filters": {
-        "category": "Filtro categoria",
-        "brand": "Filtro marca",
-        "description": "Filtro per descrizione"
+        "available": "Disponibili"
       }
     }
   },
@@ -465,6 +466,7 @@
   "usedReceipt": {
     "card": {
       "title": "Nuova Ricevuta",
+      "titleExisting": "Ricevuta",
       "subtitle": "Dati Ricevuta",
       "archivedMessage": "Ricevuta eliminata. Per modificarla ripristinala prima."
     },
@@ -608,7 +610,7 @@
         "status": "Stato"
       },
       "items": {
-        "cost": "Costo",
+        "cost": "Acquisto",
         "saleDate": "Venduto il",
         "price": "Prezzo",
         "margin": "Margine",
@@ -622,8 +624,7 @@
     "used": "Usato",
     "newIcon": "pi pi-star",
     "usedIcon": "pi pi-history",
-    "filter": "Filtro condizione",
-    "column": "Condizione"
+    "column": "Stato"
   },
   "apiErrors": {
     "PRODUCT_NOT_FOUND": "Prodotto non trovato.",
@@ -633,7 +634,7 @@
     "BRAND_NOT_FOUND": "Marca non trovata.",
     "LEDGER_ENTRY_NOT_FOUND": "Voce del brogliaccio non trovata.",
     "LEDGER_ENTRY_NOT_ARCHIVED": "Per eliminare definitivamente la riga del brogliaccio eliminala prima.",
-    "LEDGER_ENTRY_NOT_PENDING": "La riga del brogliaccio non è da confermare.",
+    "LEDGER_ENTRY_NOT_PENDING": "La riga del brogliaccio non è in bozza.",
     "LEDGER_ENTRY_NOT_EDITABLE": "La riga del brogliaccio è eliminata: ripristinala per modificarla.",
     "INVOICE_NOT_FOUND": "Fattura non trovata.",
     "PURCHASE_ITEM_NOT_FOUND": "Prodotto della fattura non trovato.",
@@ -740,7 +741,7 @@
       "category": "Categoria",
       "condition": "Condizione",
       "reorderPoint": "Scorta minima",
-      "purchasePrice": "Costo di acquisto",
+      "purchasePrice": "Acquisto",
       "quantity": "Quantità",
       "previousStock": "Giacenza precedente",
       "countedStock": "Quantità contata",

@@ -25,6 +25,9 @@ export const useUsedReceiptsTable = () => {
   }
 
   const totalDrafts = computed(() => usedReceipts.value.filter((r) => r.status === 'DRAFT').length)
+  const totalPending = computed(
+    () => usedReceipts.value.filter((r) => r.status === 'PENDING').length,
+  )
   const totalArchived = computed(() => archivedReceipts.value.length)
 
   return {
@@ -32,6 +35,7 @@ export const useUsedReceiptsTable = () => {
     archivedReceipts,
     totalArchived,
     totalDrafts,
+    totalPending,
     loadUsedReceipts,
     loading,
   }

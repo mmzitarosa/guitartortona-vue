@@ -1,7 +1,7 @@
 <template>
   <div class="pt-3">
     <div class="grid gap-4">
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <InputTextField
           :modelValue="String(stock ?? 0)"
           inputId="currentStock"
@@ -22,6 +22,7 @@
           inputId="difference"
           :label="constants.difference.label"
           readonly
+          class="col-span-2 sm:col-span-1"
         />
       </div>
 

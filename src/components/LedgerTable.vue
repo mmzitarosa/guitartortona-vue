@@ -1,7 +1,6 @@
 <template>
   <Card>
     <template #content>
-      <!-- TODO Da telefono fa un po' cagare -->
       <DataTable
         class="table-dense"
         tableStyle="table-layout: fixed"
@@ -19,55 +18,54 @@
         @rowSelect="onRowSelect"
       >
         <template #header>
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-4">
-              <!-- Da data -->
-              <InputDateField
-                v-model="searchFormItem.fromDate"
-                inputId="fromDate"
-                :label="constants.fromDate.label"
-                :validation="validation.fields.fromDate"
-                clearable
-              />
-
-              <!-- A data -->
-              <InputDateField
-                v-model="searchFormItem.toDate"
-                inputId="toDate"
-                :label="constants.toDate.label"
-                :validation="validation.fields.toDate"
-                clearable
-              />
-
-              <!-- Stampa del periodo filtrato -->
-              <Button
-                v-if="hasDateFilter"
-                type="button"
-                rounded
-                text
-                :icon="constants.print.icon"
-                severity="secondary"
-                :aria-label="constants.print.label"
-                v-tooltip.top="constants.print.label"
-                @click="onPrint"
-              />
-            </div>
-
-            <ListFilterActions
-              v-model="_view"
-              :hasFilters="!!(hasDateFilter || _archived || _status)"
-              :options="viewOptions"
-              @clear="onFilter(undefined, undefined, false, '')"
+          <ListFilterBar
+            v-model="_view"
+            :hasFilters="!!(hasDateFilter || _archived || _status)"
+            :options="viewOptions"
+            @clear="onFilter(undefined, undefined, false, '')"
+          >
+            <!-- Da data -->
+            <InputDateField
+              v-model="searchFormItem.fromDate"
+              inputId="fromDate"
+              :label="constants.fromDate.label"
+              :validation="validation.fields.fromDate"
+              clearable
+              class="w-full md:w-56"
             />
-          </div>
+
+            <!-- A data -->
+            <InputDateField
+              v-model="searchFormItem.toDate"
+              inputId="toDate"
+              :label="constants.toDate.label"
+              :validation="validation.fields.toDate"
+              clearable
+              class="w-full md:w-56"
+            />
+
+            <!-- Stampa del periodo filtrato -->
+            <Button
+              v-if="hasDateFilter"
+              type="button"
+              rounded
+              text
+              :icon="constants.print.icon"
+              severity="secondary"
+              :aria-label="constants.print.label"
+              v-tooltip.top="constants.print.label"
+              class="max-md:self-end"
+              @click="onPrint"
+            />
+          </ListFilterBar>
         </template>
         <template #empty>{{ constants.empty }}</template>
         <template #loading>{{ constants.loading }}</template>
 
         <Column
-          class="w-[12%] xl:w-[11%]"
+          class="w-[12%] md:w-[14%] xl:w-[11%]"
           headerClass="hidden md:table-cell"
-          bodyClass="hidden md:table-cell"
+          bodyClass="hidden md:table-cell pr-4"
         >
           <template #header>
             <FilterColumnHeader
@@ -81,8 +79,9 @@
         </Column>
         <!-- Descrizione e causale su due righe. Sotto xl vi confluiscono fattura e ricevuta;
              sotto md anche data e stato, e le altre colonne sono nascoste -->
-        <Column class="w-[56%] md:w-[32%] xl:w-[20%]" :header="constants.columns.description">
+        <Column class="w-[56%] md:w-[30%] xl:w-[20%]" :header="constants.columns.description">
           <template #body="{ data }">
+            <p class="truncate text-xs text-muted-color md:hidden">{{ formatDate(data.date) }}</p>
             <p class="truncate" v-tooltip.top="data.description" v-tooltip-if-truncated>
               {{ data.description }}
             </p>
@@ -96,7 +95,6 @@
             <p class="truncate text-xs text-muted-color xl:hidden">
               {{ secondaryInfo(data) }}
             </p>
-            <p class="truncate text-xs text-muted-color md:hidden">{{ formatDate(data.date) }}</p>
           </template>
         </Column>
         <Column
@@ -239,7 +237,7 @@ import { FilterMatchMode, FilterOperator } from '@primevue/core/api'
 import { type FromDateToDate, useSearchForm } from '@/composables/useSearchForm'
 import { formatDate, parseDate } from '@/utils/dateUtils'
 import SelectField from './layout/fields/SelectField.vue'
-import ListFilterActions from '@/components/layout/ListFilterActions.vue'
+import ListFilterBar from '@/components/layout/ListFilterBar.vue'
 
 const constants = useLedgerTableConstants()
 
@@ -347,12 +345,14 @@ const viewOptions = computed(() =>
     {
       value: 'PENDING',
       severity: constants.status.PENDING.severity,
+      icon: constants.status.PENDING.icon,
       label: constants.status.PENDING.label + ' (' + totalPending.value + ')',
       show: totalPending.value > 0,
     },
     {
       value: 'ARCHIVED',
       severity: constants.status.ARCHIVED.severity,
+      icon: constants.status.ARCHIVED.icon,
       label: constants.status.ARCHIVED.label + ' (' + totalArchived.value + ')',
       show: isAdmin && totalArchived.value > 0,
     },
@@ -368,7 +368,7 @@ const rows = computed(() => {
 const secondaryInfo = (data: LedgerEntryLight) =>
   [
     data.invoiceNumber &&
-      `${constants.columns.invoice} ${data.invoiceNumber}${data.invoiceDate ? ' ' + formatDate(data.invoiceDate) : ''}`,
+      `${constants.columns.invoice} ${[data.invoiceNumber, data.invoiceDate && formatDate(data.invoiceDate)].filter(Boolean).join(' • ')}`,
     data.receiptNumber && `${constants.columns.receiptNumber} ${data.receiptNumber}`,
   ]
     .filter(Boolean)

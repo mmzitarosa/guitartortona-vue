@@ -45,6 +45,7 @@ export interface UsedReceiptLight {
   id?: number
   date: Date
   customer?: string
+  customerCity?: string
   number?: string
   amount: number
   status: UsedReceiptStatus

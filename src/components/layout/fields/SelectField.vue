@@ -20,6 +20,7 @@
       <template v-if="optionSeverity" #option="{ option }">
         <Tag
           :value="String(option[optionLabel])"
+          :icon="optionIcon?.(option)"
           :severity="optionSeverity(option) as TagProps['severity']"
         />
       </template>
@@ -34,6 +35,7 @@
           v-if="selectedOption(selected)"
           class="!py-0 align-middle"
           :value="String(selectedOption(selected)![optionLabel])"
+          :icon="optionIcon?.(selectedOption(selected)!)"
           :severity="optionSeverity(selectedOption(selected)!) as TagProps['severity']"
         />
         <span v-else>&nbsp;</span>
@@ -59,6 +61,7 @@ interface SelectFieldProps<T extends object> {
   showClear?: boolean
   editable?: boolean
   optionSeverity?: (option: T) => string | undefined
+  optionIcon?: (option: T) => string | undefined
   optionDepth?: (option: T) => number
   optionDetail?: (option: T) => string | undefined
   formatter?: (value: string) => T | T[keyof T]

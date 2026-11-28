@@ -92,6 +92,7 @@ export const useLedgerEntryConstants = () => {
   return {
     card: {
       title: t('cards.newRecord.title'),
+      titleExisting: t('cards.newRecord.titleExisting'),
       subtitle: t('cards.newRecord.subtitle'),
     },
     date: {
@@ -217,6 +218,7 @@ export const useIncomingInvoiceConstants = () => {
   return {
     card: {
       title: t('cards.newInvoice.title'),
+      titleExisting: t('cards.newInvoice.titleExisting'),
       subtitle: t('cards.newInvoice.subtitle'),
     },
     supplier: {
@@ -512,16 +514,12 @@ export const useProductsTableConstants = () => {
     empty: t('products.list.empty'),
     loading: t('products.list.loading'),
     columns: {
-      category: t('products.list.columns.category'),
-      brand: t('products.list.columns.brand'),
-      description: t('products.list.columns.description'),
+      product: t('products.list.columns.product'),
       quantity: t('products.list.columns.quantity'),
       price: t('products.list.columns.price'),
     },
     filters: {
-      category: t('products.list.filters.category'),
-      brand: t('products.list.filters.brand'),
-      description: t('products.list.filters.description'),
+      available: t('products.list.filters.available'),
     },
   }
 }
@@ -538,8 +536,10 @@ export const useIncomingInvoicesTableConstants = () => {
     supplierFilter: t('incomingInvoices.list.supplierFilter'),
     columns: {
       date: t('incomingInvoices.list.columns.date'),
+      invoice: t('incomingInvoices.list.columns.invoice'),
       supplier: t('incomingInvoices.list.columns.supplier'),
       number: t('incomingInvoices.list.columns.number'),
+      quantity: t('incomingInvoices.list.columns.quantity'),
       amount: t('incomingInvoices.list.columns.amount'),
       status: t('incomingInvoices.list.columns.status'),
     },
@@ -826,6 +826,7 @@ export const useUsedReceiptConstants = () => {
     ...base,
     card: {
       title: t('usedReceipt.card.title'),
+      titleExisting: t('usedReceipt.card.titleExisting'),
       subtitle: t('usedReceipt.card.subtitle'),
     },
     archived: { message: t('usedReceipt.card.archivedMessage') },
@@ -1020,7 +1021,6 @@ export const useConditionConstants = () => {
 
   return {
     column: t('condition.column'),
-    filter: t('condition.filter'),
     options: [
       {
         value: 'NEW',

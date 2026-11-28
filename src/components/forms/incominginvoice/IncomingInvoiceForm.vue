@@ -1,6 +1,8 @@
 <template>
   <Card>
-    <template #title>{{ constants.card.title }}</template>
+    <template #title>{{
+      existingItem ? constants.card.titleExisting : constants.card.title
+    }}</template>
     <template #subtitle>{{ constants.card.subtitle }}</template>
     <template #content>
       <ProgressBar

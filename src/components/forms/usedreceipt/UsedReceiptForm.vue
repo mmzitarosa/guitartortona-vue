@@ -2,7 +2,7 @@
   <Card>
     <template #title>
       <div class="flex flex-wrap items-start justify-between gap-2">
-        <span>{{ constants.card.title }}</span>
+        <span>{{ existingItem ? constants.card.titleExisting : constants.card.title }}</span>
         <Button
           v-if="model.ledgerEntryId && canEdit"
           type="button"

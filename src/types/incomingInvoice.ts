@@ -21,6 +21,7 @@ export interface IncomingInvoiceLight {
   supplierId: number
   date: Date
   amount: number
+  quantity: number
   status: InvoiceStatus
 }
 

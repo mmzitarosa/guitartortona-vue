@@ -18,22 +18,20 @@
         @row-click="onRowClick"
       >
         <template #header>
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <IconField class="grow sm:grow-0 sm:w-80">
-              <InputIcon class="pi pi-search" />
-              <InputText
-                v-model="filters.global.value"
-                :placeholder="t('customers.search')"
-                class="w-full"
-              />
-            </IconField>
-            <ListFilterActions
-              v-model="view"
-              :hasFilters="!!(filters.global.value || archived)"
-              :options="viewOptions"
-              @clear="clearFilters"
+          <ListFilterBar
+            v-model="view"
+            :hasFilters="!!(filters.global.value || archived)"
+            :options="viewOptions"
+            @clear="clearFilters"
+          >
+            <InputTextField
+              v-model="filters.global.value"
+              inputId="customer-search"
+              :label="t('customers.searchLabel')"
+              :placeholder="t('customers.search')"
+              class="w-full md:w-80"
             />
-          </div>
+          </ListFilterBar>
         </template>
         <template #empty>{{ t('customers.empty') }}</template>
         <template #loading>{{ t('customers.loading') }}</template>
@@ -78,11 +76,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Card, Column, DataTable, IconField, InputIcon, InputText } from 'primevue'
+import { Card, Column, DataTable } from 'primevue'
 import type { DataTableRowClickEvent } from 'primevue'
 import { FilterMatchMode } from '@primevue/core/api'
 import CustomerDialog from '@/components/forms/usedreceipt/CustomerDialog.vue'
-import ListFilterActions from '@/components/layout/ListFilterActions.vue'
+import ListFilterBar from '@/components/layout/ListFilterBar.vue'
+import InputTextField from '@/components/layout/fields/InputTextField.vue'
 import ChangesDialog from '@/components/layout/ChangesDialog.vue'
 import { useConfirmDialog } from '@/composables/useConfirmDialog'
 import {
@@ -126,12 +125,13 @@ const viewOptions = computed(() =>
           value: 'ARCHIVED',
           label: t('status.archived.label') + ' (' + totalArchived.value + ')',
           severity: t('status.archived.severity'),
+          icon: t('status.archived.icon'),
         },
       ]
     : [],
 )
 const filters = ref({
-  global: { value: null as string | null, matchMode: FilterMatchMode.CONTAINS },
+  global: { value: undefined as string | undefined, matchMode: FilterMatchMode.CONTAINS },
 })
 
 const dialogVisible = ref(false)
@@ -155,7 +155,7 @@ const setArchived = (value: boolean) =>
   router.replace({ query: { ...route.query, archived: value ? 'true' : undefined } })
 
 const clearFilters = () => {
-  filters.value.global.value = null
+  filters.value.global.value = undefined
   setArchived(false)
 }
 
