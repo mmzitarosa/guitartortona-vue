@@ -1,7 +1,7 @@
 <template>
   <!-- Sidebar Desktop -->
   <aside class="w-58 bg-primary text-white hidden lg:flex flex-col">
-    <Sidebar :items="sidebarItems"></Sidebar>
+    <AppSidebar :items="sidebarItems"></AppSidebar>
   </aside>
 
   <!-- TODO: Qui si potrebbe usare il Drawer -->
@@ -12,7 +12,7 @@
     v-if="model"
     @click="closeMenu"
   >
-    <Sidebar :items="sidebarItems"></Sidebar>
+    <AppSidebar :items="sidebarItems"></AppSidebar>
   </aside>
 </template>
 
@@ -20,7 +20,7 @@
 import { useTemplateRef } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { useSidebarItems } from '@/utils/i18nConstants'
-import Sidebar from '@/components/layout/drawer/Sidebar.vue'
+import AppSidebar from '@/components/layout/drawer/AppSidebar.vue'
 
 const model = defineModel<boolean>()
 const target = useTemplateRef<HTMLElement>('target')

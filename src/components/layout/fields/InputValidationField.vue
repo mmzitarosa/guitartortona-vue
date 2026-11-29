@@ -1,6 +1,6 @@
-<template xmlns="http://www.w3.org/1999/html">
-  <ValidationField :invalid :error>
-    <InputField :inputId :label :class>
+<template>
+  <ValidationField :invalid="invalid" :error="error">
+    <InputField :inputId="inputId" :label="label" :class="$props.class">
       <slot />
     </InputField>
   </ValidationField>

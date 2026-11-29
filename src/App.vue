@@ -1,6 +1,6 @@
 <template>
   <!-- SideBar -->
-  <Drawer v-model="mobileMenu"></Drawer>
+  <AppDrawer v-model="mobileMenu"></AppDrawer>
 
   <!-- Main area -->
   <div class="flex-1 min-w-0 flex flex-col">
@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import Drawer from './components/layout/Drawer.vue'
+import AppDrawer from './components/layout/AppDrawer.vue'
 import AppHeader from './components/layout/AppHeader.vue'
 import CartDialog from './components/cart/CartDialog.vue'
 import { ConfirmDialog, Toast } from 'primevue'
