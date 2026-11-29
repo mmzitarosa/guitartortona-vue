@@ -197,7 +197,7 @@
             severity="secondary"
             variant="text"
             rounded
-            aria-label="Filter"
+            :aria-label="$t('common.labels.reset')"
             @click="onFormReset"
           />
         </div>

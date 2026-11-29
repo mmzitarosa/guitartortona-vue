@@ -1,5 +1,10 @@
 {
   "common": {
+    "dialog": {
+      "close": "Chiudi",
+      "errorTitle": "Errore",
+      "errorMessage": "Si è verificato un errore"
+    },
     "changes": {
       "field": "Dato",
       "before": "Prima",
@@ -7,6 +12,7 @@
       "value": "Valore inserito"
     },
     "labels": {
+      "reset": "Ripristina",
       "date": "Data",
       "amount": "Importo",
       "notes": "Note",
