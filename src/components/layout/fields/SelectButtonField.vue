@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends object">
-import { computed } from 'vue'
+import { useFieldInvalid } from '@/composables/useFieldInvalid'
 import { SelectButton } from 'primevue'
 
 interface SelectButtonFieldProps<T extends object> {
@@ -30,8 +30,5 @@ const props = defineProps<SelectButtonFieldProps<T>>()
 
 const model = defineModel<string | undefined>()
 
-//TODO qui si può pulire
-const invalid = computed(() =>
-  !props.readonly && props.validation ? !props.validation.valid : false,
-)
+const invalid = useFieldInvalid(props)
 </script>
