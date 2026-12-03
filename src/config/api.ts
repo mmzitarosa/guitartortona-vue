@@ -7,4 +7,5 @@ export const API_CONFIG = {
 
 export const isProduction = API_CONFIG.environment === 'production'
 export const isStaging = API_CONFIG.environment === 'staging'
+export const isIntegration = API_CONFIG.environment === 'integration'
 export const isDevelopment = API_CONFIG.environment === 'development'
