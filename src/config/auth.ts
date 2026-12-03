@@ -9,6 +9,8 @@ export const AUTH_CONFIG = {
   url: import.meta.env.VITE_KEYCLOAK_URL || 'https://keycloak.guitar.lab',
   realm: import.meta.env.VITE_KEYCLOAK_REALM || 'guitarlab',
   clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID || 'guitartortona-web',
+  // true: i ruoli sono client role del client (ambienti di test); false: realm role (staging/produzione)
+  clientRoles: import.meta.env.VITE_KEYCLOAK_CLIENT_ROLES === 'true',
   // Secondi di validita' residua sotto i quali il token viene rinnovato prima di una chiamata
   minValidity: 30,
 }

@@ -10,6 +10,12 @@ export const useLayoutConstants = () => {
   return {
     search: t('layout.header.searchLabel'),
     userPrefix: t('layout.sidebar.userPrefix'),
+    viewAs: t('layout.sidebar.viewAs'),
+    viewAsRoles: {
+      'app-admin': t('layout.sidebar.viewAsRoles.app-admin'),
+      'app-user': t('layout.sidebar.viewAsRoles.app-user'),
+      'guitarlab-viewer': t('layout.sidebar.viewAsRoles.guitarlab-viewer'),
+    } as Record<string, string>,
     dateFormat: t('common.placeholders.dateFormat'),
   }
 }

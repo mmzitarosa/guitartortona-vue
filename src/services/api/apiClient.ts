@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { API_CONFIG } from '@/config/api'
 import { AUTH_CONFIG } from '@/config/auth'
-import { getToken, login } from '@/services/auth/authService'
+import { getToken, getViewAs, login } from '@/services/auth/authService'
 
 const apiClient = axios.create({
   baseURL: API_CONFIG.baseURL + '/api/v1',
@@ -14,6 +14,8 @@ apiClient.interceptors.request.use(async (config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  const viewAs = getViewAs()
+  if (viewAs) config.headers['X-View-As'] = viewAs
   return config
 })
 
