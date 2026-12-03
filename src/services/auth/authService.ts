@@ -50,7 +50,7 @@ export function getUsername(): string | undefined {
 const VIEW_AS_KEY = 'viewAs'
 
 /** Ruoli simulabili da un admin (solo ambiente integration; l'API applica comunque lo stesso vincolo). */
-export const VIEW_AS_ROLES = ['app-admin', 'app-user', 'guitarlab-viewer'] as const
+export const VIEW_AS_ROLES = ['app-admin', 'app-user', 'app-viewer'] as const
 
 /** Vero se l'utente ha davvero il ruolo, ignorando la simulazione. */
 export function hasRealRole(role: string): boolean {

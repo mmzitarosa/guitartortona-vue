@@ -14,7 +14,7 @@ export const useLayoutConstants = () => {
     viewAsRoles: {
       'app-admin': t('layout.sidebar.viewAsRoles.app-admin'),
       'app-user': t('layout.sidebar.viewAsRoles.app-user'),
-      'guitarlab-viewer': t('layout.sidebar.viewAsRoles.guitarlab-viewer'),
+      'app-viewer': t('layout.sidebar.viewAsRoles.app-viewer'),
     } as Record<string, string>,
     dateFormat: t('common.placeholders.dateFormat'),
   }

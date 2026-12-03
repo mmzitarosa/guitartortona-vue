@@ -349,7 +349,7 @@
       "viewAsRoles": {
         "app-admin": "Admin",
         "app-user": "Operatore",
-        "guitarlab-viewer": "Guest"
+        "app-viewer": "Guest"
       }
     }
   },
