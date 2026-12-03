@@ -54,7 +54,7 @@ export const VIEW_AS_ROLES = ['app-admin', 'app-user', 'guitarlab-viewer'] as co
 
 /** Vero se l'utente ha davvero il ruolo, ignorando la simulazione. */
 export function hasRealRole(role: string): boolean {
-  return AUTH_CONFIG.clientRoles ? keycloak.hasResourceRole(role) : keycloak.hasRealmRole(role)
+  return keycloak.hasResourceRole(role)
 }
 
 /** Ruolo simulato dall'admin ("Visualizza come"), se attivo. */

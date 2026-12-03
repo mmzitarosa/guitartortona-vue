@@ -119,8 +119,6 @@ jobs:
           build-args: |
             VITE_API_URL=https://api-integration.guitar.lab
             VITE_ENVIRONMENT=integration
-            VITE_KEYCLOAK_CLIENT_ID=guitartortona-web-integration
-            VITE_KEYCLOAK_CLIENT_ROLES=true
             VERSION=${{ needs.version.outputs.version }}
 
   update-deploy-repo:
