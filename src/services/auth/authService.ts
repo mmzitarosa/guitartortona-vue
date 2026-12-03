@@ -1,5 +1,6 @@
 import Keycloak from 'keycloak-js'
 import { AUTH_CONFIG } from '@/config/auth'
+import { isIntegration } from '@/config/api'
 
 const keycloak = new Keycloak({
   url: AUTH_CONFIG.url,
@@ -46,6 +47,32 @@ export function getUsername(): string | undefined {
   return keycloak.tokenParsed?.['preferred_username'] as string | undefined
 }
 
+const VIEW_AS_KEY = 'viewAs'
+
+/** Ruoli simulabili da un admin (solo ambiente integration; l'API applica comunque lo stesso vincolo). */
+export const VIEW_AS_ROLES = ['app-admin', 'app-user', 'app-viewer'] as const
+
+/** Vero se l'utente ha davvero il ruolo, ignorando la simulazione. */
+export function hasRealRole(role: string): boolean {
+  return keycloak.hasResourceRole(role)
+}
+
+/** Ruolo simulato dall'admin ("Visualizza come"), se attivo. */
+export function getViewAs(): string | undefined {
+  if (!isIntegration || !hasRealRole('app-admin')) return undefined
+  const value = sessionStorage.getItem(VIEW_AS_KEY)
+  return VIEW_AS_ROLES.includes(value as (typeof VIEW_AS_ROLES)[number])
+    ? (value as string)
+    : undefined
+}
+
+export function setViewAs(role: string | undefined): void {
+  if (role && role !== 'app-admin') sessionStorage.setItem(VIEW_AS_KEY, role)
+  else sessionStorage.removeItem(VIEW_AS_KEY)
+  window.location.reload()
+}
+
 export function hasRole(role: string): boolean {
-  return keycloak.hasRealmRole(role)
+  const viewAs = getViewAs()
+  return viewAs ? viewAs === role : hasRealRole(role)
 }

@@ -344,7 +344,13 @@
       "searchLabel": "Cerca..."
     },
     "sidebar": {
-      "userPrefix": "Utente: "
+      "userPrefix": "Utente: ",
+      "viewAs": "Visualizza come",
+      "viewAsRoles": {
+        "app-admin": "Admin",
+        "app-user": "Operatore",
+        "app-viewer": "Guest"
+      }
     }
   },
   "customers": {
