@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFieldInvalid } from '@/composables/useFieldInvalid'
 import { computed } from 'vue'
 import { DatePicker, InputText } from 'primevue'
 import CalendarIcon from '@primevue/icons/calendar'
@@ -61,8 +62,5 @@ const date = computed({
   set: (date: string | undefined) => (model.value = parseDate(date)),
 })
 
-//TODO qui si può pulire
-const invalid = computed(() =>
-  !props.readonly && props.validation ? !props.validation.valid : false,
-)
+const invalid = useFieldInvalid(props)
 </script>

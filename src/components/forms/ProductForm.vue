@@ -155,7 +155,7 @@
               severity="secondary"
               variant="text"
               rounded
-              aria-label="Filter"
+              :aria-label="$t('common.labels.reset')"
               @click="onFormReset"
             />
           </div>
@@ -289,11 +289,9 @@
 <script setup lang="ts">
 import { useRoles } from '@/composables/useRoles'
 import { useRouter } from 'vue-router'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Card from 'primevue/card'
-import { Button, Dialog, ProgressBar, useToast } from 'primevue'
-import { useI18n } from 'vue-i18n'
-import { useCart } from '@/composables/useCart'
+import { Button, Dialog, ProgressBar } from 'primevue'
 import ChangesDialog from '@/components/layout/ChangesDialog.vue'
 import InputTextField from '@/components/layout/fields/InputTextField.vue'
 import TextAreaField from '@/components/layout/fields/TextAreaField.vue'
@@ -305,20 +303,12 @@ import type { Product } from '@/types/product'
 import InputAmountField from '@/components/layout/fields/InputAmountField.vue'
 import SaleForm from './SaleForm.vue'
 import StockAdjustmentForm from './StockAdjustmentForm.vue'
-import type { StockAdjustment } from '@/types/stockAdjustment'
-import type { Sale } from '@/types/sale'
 import { useProduct } from '@/composables/useProduct'
 import PrintFieldset from './PrintFieldset.vue'
 import ProductTimeline from './ProductTimeline.vue'
-import { useForm } from '@/composables/useForm'
-import { formatDate } from '@/utils/dateUtils'
-import {
-  useProductPrintConstants,
-  useProductSaleConstants,
-  useStockAdjustmentConstants,
-} from '@/utils/i18nConstants'
-import { formatCurrency } from '@/utils/currencyUtils'
-import { addProductSale, adjustProductStock } from '@/services/api/productService'
+import { useProductSale } from '@/composables/useProductSale'
+import { useProductStockAdjustment } from '@/composables/useProductStockAdjustment'
+import { useProductPrintConstants } from '@/utils/i18nConstants'
 
 const { canEdit } = useRoles()
 const router = useRouter()
@@ -329,7 +319,6 @@ const openReceipt = () =>
     params: { id: product.value.usedReceiptId },
     query: { editable: 'false' },
   })
-const { t } = useI18n()
 
 const emit = defineEmits<{
   submit: [product: Product]
@@ -406,178 +395,22 @@ const onPrint = (quantity: number) => {
   handlePrint(quantity)
 }
 
-/* SALE */
+/* SALE E RETTIFICA */
 
-const saleConstants = useProductSaleConstants()
 const printConstants = useProductPrintConstants()
-const saleDialog = ref(false)
-// Con modifiche non salvate la chiusura chiede conferma
-const onSaleClose = async () => {
-  if (await saleForm.handleClose()) saleDialog.value = false
-}
 const printDialog = ref(false)
-
-const fieldMappings = [
-  {
-    key: 'date',
-    label: saleConstants.date.label,
-    labeler: (date?: Date) => formatDate(date),
-    validator: (date?: Date) => {
-      if (!date) return { message: saleConstants.date.messages.required }
-    },
-    defaultValue: true,
-  },
-  {
-    key: 'quantity',
-    label: saleConstants.quantity.label,
-    validator: (quantity?: number) => {
-      if (!quantity) return { message: saleConstants.quantity.messages.required }
-      else if (!product.value.stock || quantity > product.value.stock)
-        return { message: saleConstants.quantity.messages.invalid }
-    },
-    defaultValue: true,
-  },
-  {
-    key: 'vat',
-    label: saleConstants.vat.label,
-    labeler: (vat: number | undefined) => (vat ? `${vat}%` : undefined),
-    defaultValue: true,
-  },
-  {
-    key: 'receiptNumber',
-    label: saleConstants.receiptNumber.label,
-    validator: (receiptNumber?: string) => {
-      if (receiptNumber && receiptNumber.length > 5)
-        return { message: saleConstants.receiptNumber.messages.tooLong }
-    },
-  },
-  {
-    key: 'salePrice',
-    label: saleConstants.price.label,
-    labeler: formatCurrency,
-    defaultValue: true,
-  },
-  { key: 'notes', label: saleConstants.notes.label },
-]
-
-const saleForm = useForm<Sale, Product>({
-  initialValue: {
-    date: new Date(),
-    quantity: 1,
-    vat: 22,
-  },
-  group: 'saleDifferences',
-  create: (item: Sale) => addProductSale(product.value.id!, item),
-  fieldMappings,
-})
 
 const historyKey = ref(0)
 
-const { add: addToCart, quantityInCart, soldTick } = useCart()
-const toast = useToast()
-
-// Riparte da un form pulito mantenendo il prezzo di listino del prodotto
-const resetSaleForm = () => {
-  saleForm.resetOriginal()
-  saleForm.setItem({ ...saleForm.item.value, salePrice: product.value.price })
-}
-
-const onAddToCart = () => {
-  const { quantity, salePrice, vat, notes } = saleForm.item.value
-  const inCart = quantityInCart(product.value.id)
-  if (!quantity || !salePrice || vat == null) {
-    toast.add({ severity: 'warn', summary: saleConstants.quantity.messages.required, life: 3000 })
-    return
-  }
-  if (quantity + inCart > (product.value.stock ?? 0)) {
-    toast.add({
-      severity: 'warn',
-      summary: t('cart.noStock', { inCart }),
-      life: 4000,
-    })
-    return
-  }
-  addToCart({
-    productId: product.value.id!,
-    internalCode: product.value.internalCode,
-    brand: product.value.brand?.name,
-    description: product.value.description,
-    quantity,
-    salePrice,
-    vat,
-    notes,
-    stock: product.value.stock ?? 0,
+const { saleConstants, saleDialog, saleForm, onSaleClose, onAddToCart, onSaleSubmit } =
+  useProductSale({
+    product,
+    productId: () => props.id as number,
+    historyKey,
+    setProduct,
+    loadProduct,
   })
-  toast.add({ severity: 'success', summary: t('cart.added'), life: 2000 })
-  resetSaleForm()
-  saleDialog.value = false
-}
 
-// Dopo la vendita del carrello ricarico giacenza e storico
-watch(soldTick, async () => {
-  await loadProduct(props.id as number)
-  historyKey.value++
-})
-
-const onSaleSubmit = async () => {
-  const result = await saleForm.handleSubmit()
-  if (result) {
-    setProduct(result as Product)
-    resetSaleForm()
-    historyKey.value++
-    saleDialog.value = false
-  }
-}
-
-/* STOCK ADJUSTMENT */
-
-const adjustConstants = useStockAdjustmentConstants()
-const adjustDialog = ref(false)
-
-const adjustForm = useForm<StockAdjustment, Product>({
-  group: 'stockAdjustmentDifferences',
-  create: (item: StockAdjustment) => adjustProductStock(product.value.id!, item),
-  fieldMappings: [
-    {
-      key: 'countedStock',
-      label: adjustConstants.countedStock.label,
-      validator: (counted?: number) => {
-        if (counted == null) return { message: adjustConstants.countedStock.messages.required }
-        if (counted === (product.value.stock ?? 0))
-          return { message: adjustConstants.countedStock.messages.same }
-      },
-    },
-    {
-      key: 'reason',
-      label: adjustConstants.reason.label,
-      validator: (reason?: string) => {
-        if (!reason?.trim()) return { message: adjustConstants.reason.messages.required }
-      },
-    },
-  ],
-})
-
-// Parte dalla giacenza attuale: la rettifica è la differenza con la quantità contata
-const resetAdjustForm = () => {
-  adjustForm.resetOriginal()
-  adjustForm.setItem({ countedStock: product.value.stock ?? 0 })
-}
-
-const openAdjustment = () => {
-  resetAdjustForm()
-  adjustDialog.value = true
-}
-
-const onAdjustClose = async () => {
-  if (await adjustForm.handleClose()) adjustDialog.value = false
-}
-
-const onAdjustSubmit = async () => {
-  const result = await adjustForm.handleSubmit()
-  if (result) {
-    setProduct(result as Product)
-    historyKey.value++
-    adjustDialog.value = false
-  }
-}
+const { adjustConstants, adjustDialog, adjustForm, openAdjustment, onAdjustClose, onAdjustSubmit } =
+  useProductStockAdjustment({ product, historyKey, setProduct })
 </script>

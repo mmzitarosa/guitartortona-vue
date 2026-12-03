@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { useFieldInvalid } from '@/composables/useFieldInvalid'
 import { InputText } from 'primevue'
 import InputValidationField from '@/components/layout/fields/InputValidationField.vue'
 
@@ -29,8 +29,5 @@ const props = defineProps<InputTextFieldProps>()
 
 const model = defineModel<string | undefined>()
 
-//TODO qui si può pulire
-const invalid = computed(() =>
-  !props.readonly && props.validation ? !props.validation.valid : false,
-)
+const invalid = useFieldInvalid(props)
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <FloatLabel variant="on" :class>
+  <FloatLabel variant="on" :class="$props.class">
     <slot />
     <label :for="inputId">{{ label }}</label>
   </FloatLabel>

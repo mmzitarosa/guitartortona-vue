@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends object">
+import { useFieldInvalid } from '@/composables/useFieldInvalid'
 import { computed } from 'vue'
 import { InputText, Select, Tag, type TagProps } from 'primevue'
 import InputValidationField from '@/components/layout/fields/InputValidationField.vue'
@@ -146,8 +147,5 @@ const mergedOptions = computed(() => {
   return props.options
 })
 
-//TODO qui si può pulire
-const invalid = computed(() =>
-  !props.readonly && props.validation ? !props.validation.valid : false,
-)
+const invalid = useFieldInvalid(props)
 </script>
