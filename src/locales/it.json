@@ -381,7 +381,8 @@
       "invoiceDetail": "Dettaglio Fattura",
       "addRecord": "Aggiungi Record",
       "recordDetail": "Dettaglio Record",
-      "ledger": "Brogliaccio"
+      "ledger": "Brogliaccio",
+      "payments": "Scadenziario"
     },
     "sections": {
       "incomingInvoices": "Fatture in Entrata",
@@ -400,7 +401,8 @@
       "insertRecord": "Inserisci Record",
       "ledger": "Brogliaccio",
       "audit": "Registro modifiche",
-      "customers": "Anagrafica clienti"
+      "customers": "Anagrafica clienti",
+      "payments": "Scadenziario"
     }
   },
   "incomingInvoices": {
@@ -582,10 +584,26 @@
       "printLabels": "Stampa etichette"
     },
     "status": {
-      "draft": { "label": "Bozza", "icon": "pi pi-pencil", "severity": "warn" },
-      "pending": { "label": "Confermata", "icon": "pi pi-check", "severity": "info" },
-      "completed": { "label": "Registrata", "icon": "pi pi-check-circle", "severity": "success" },
-      "archived": { "label": "Eliminata", "icon": "pi pi-trash", "severity": "secondary" }
+      "draft": {
+        "label": "Bozza",
+        "icon": "pi pi-pencil",
+        "severity": "warn"
+      },
+      "pending": {
+        "label": "Confermata",
+        "icon": "pi pi-check",
+        "severity": "info"
+      },
+      "completed": {
+        "label": "Registrata",
+        "icon": "pi pi-check-circle",
+        "severity": "success"
+      },
+      "archived": {
+        "label": "Eliminata",
+        "icon": "pi pi-trash",
+        "severity": "secondary"
+      }
     },
     "products": {
       "title": "Gestione Prodotti",
@@ -675,7 +693,18 @@
     "USED_RECEIPT_HAS_SALES": "Alcuni prodotti della ricevuta risultano già venduti: non si può eliminare.",
     "PRODUCT_STOCK_WOULD_BE_NEGATIVE": "L'operazione porterebbe la giacenza di un prodotto sotto zero: alcuni pezzi risultano già venduti.",
     "VALIDATION_ERROR": "Dati non validi. Controlla i campi del modulo.",
-    "UNKNOWN": "Si è verificato un errore imprevisto."
+    "UNKNOWN": "Si è verificato un errore imprevisto.",
+    "BANK_REQUIRED": "Con il pagamento in banca indica la banca.",
+    "INVOICE_NOT_COMPLETED": "Le rate di una fattura in bozza non si possono confermare.",
+    "PAYMENT_NOT_FOUND": "Scadenza non trovata.",
+    "PAYMENT_ARCHIVED": "La scadenza è eliminata.",
+    "PAYMENT_ALREADY_PAID": "La scadenza è già pagata.",
+    "PAYMENT_NOT_PAID": "La scadenza non risulta pagata.",
+    "PAYMENT_NOT_EDITABLE": "La scadenza non è modificabile.",
+    "PAYMENT_NOT_DELETABLE": "Si possono eliminare solo le rate non pagate di una fattura attiva.",
+    "PAYMENT_NOT_ARCHIVED": "Elimina prima la scadenza manuale.",
+    "PAYMENT_NOT_MANUAL": "Le rate seguono la loro fattura.",
+    "PAYMENT_NOT_INVOICE": "La scadenza non è una rata di fattura."
   },
   "cart": {
     "title": "Carrello",
@@ -771,5 +800,135 @@
     "notFound": "Nessun prodotto o ricevuta trovati per il codice {code}",
     "permissionDenied": "Accesso alla fotocamera negato. Abilitalo dalle impostazioni del browser e riprova.",
     "cameraError": "Impossibile avviare la fotocamera"
+  },
+  "payments": {
+    "list": {
+      "title": "Scadenziario",
+      "subtitle": "Pagamenti in scadenza",
+      "empty": "Nessuna scadenza trovata.",
+      "loading": "Caricando le scadenze...",
+      "manual": "Scadenza manuale",
+      "columns": {
+        "dueDate": "Scadenza",
+        "invoice": "Fattura",
+        "supplier": "Fornitore",
+        "bank": "Cassa/Banca",
+        "amount": "Importo",
+        "status": "Stato"
+      },
+      "unpaidOnly": "Solo da pagare"
+    },
+    "status": {
+      "TO_PAY": {
+        "label": "Da pagare",
+        "icon": "pi pi-clock",
+        "severity": "info"
+      },
+      "DUE_SOON": {
+        "label": "In scadenza",
+        "icon": "pi pi-exclamation-triangle",
+        "severity": "warn"
+      },
+      "OVERDUE": {
+        "label": "Scaduta",
+        "icon": "pi pi-exclamation-circle",
+        "severity": "danger"
+      },
+      "PAID": {
+        "label": "Pagata",
+        "icon": "pi pi-check-circle",
+        "severity": "success"
+      }
+    },
+    "invoice": {
+      "title": "Pagamenti",
+      "subtitle": "Rate e scadenze della fattura",
+      "add": "Aggiungi rata",
+      "legend": "Rata",
+      "sumWarning": "La somma delle rate ({sum}) è diversa dal totale della fattura ({total}).",
+      "columns": {
+        "dueDate": "Scadenza",
+        "method": "Pagamento",
+        "amount": "Importo",
+        "status": "Stato"
+      },
+      "generate": "Genera rate"
+    },
+    "form": {
+      "titleInstallment": "Rata",
+      "titleInstallmentNew": "Nuova rata",
+      "titleManual": "Scadenza",
+      "titleManualNew": "Nuova Scadenza",
+      "dueDate": "Data",
+      "paymentDate": "Data pagamento",
+      "description": "Descrizione",
+      "reason": "Causale",
+      "bank": "Banca",
+      "amount": "Importo",
+      "notes": "Note",
+      "paymentType": "S/A",
+      "invoiceLink": "Vai alla fattura",
+      "required": "Campo obbligatorio",
+      "bankRequired": "Indica la banca",
+      "amountInvalid": "L'importo deve essere maggiore di zero"
+    },
+    "actions": {
+      "confirm": "Conferma pagamento",
+      "unconfirm": "Annulla pagamento",
+      "delete": "Elimina",
+      "archive": "Elimina"
+    },
+    "confirmDialog": {
+      "title": "Conferma pagamento",
+      "preview": "Riga che verrà creata nel brogliaccio",
+      "ledgerDate": "Data",
+      "ledgerDescription": "Descrizione",
+      "ledgerReason": "Causale",
+      "ledgerBank": "Cassa/Banca",
+      "ledgerType": "S/A",
+      "ledgerAmount": "Importo",
+      "ledgerStatus": "Stato",
+      "balanceAuto": "Calcolato alla conferma",
+      "statusPending": "Bozza",
+      "statusCompleted": "Confermata",
+      "accept": "Conferma",
+      "success": "Pagamento confermato"
+    },
+    "dialogs": {
+      "unconfirm": {
+        "title": "Annulla pagamento",
+        "message": "La scadenza tornerà da pagare e la riga generata nel brogliaccio sarà eliminata. Procedere?",
+        "accept": "Annulla pagamento",
+        "toast": "Pagamento annullato"
+      },
+      "delete": {
+        "title": "Elimina rata",
+        "message": "La rata sarà eliminata definitivamente. Procedere?",
+        "accept": "Elimina",
+        "toast": "Rata eliminata"
+      },
+      "archive": {
+        "title": "Elimina scadenza",
+        "message": "La scadenza sarà eliminata. Procedere?",
+        "accept": "Elimina",
+        "toast": "Scadenza eliminata"
+      },
+      "saved": "Scadenza salvata"
+    },
+    "summary": {
+      "title": "Scadenze",
+      "empty": "Nessuna scadenza imminente.",
+      "overdue": "Scadute",
+      "dueSoon": "In scadenza",
+      "next": "Prossime scadenze",
+      "all": "Vai allo scadenziario"
+    },
+    "generate": {
+      "title": "Genera rate",
+      "terms": "Modalità di pagamento",
+      "termsHint": "Es. 30, 60/90, 30/60/90/120",
+      "invalidTerms": "Formato non valido: usa ad esempio 30 o 30/60/90",
+      "confirm": "Crea rate"
+    }
   }
 }

@@ -1045,6 +1045,132 @@ export const useConditionConstants = () => {
 }
 
 /**
+ * Payments (scadenziario, rate di fattura, scadenze manuali) constants using i18n
+ */
+export const usePaymentConstants = () => {
+  const { t } = useI18n()
+  const statusOf = (status: string) => ({
+    label: t(`payments.status.${status}.label`),
+    icon: t(`payments.status.${status}.icon`),
+    severity: t(`payments.status.${status}.severity`),
+  })
+
+  return {
+    list: {
+      title: t('payments.list.title'),
+      subtitle: t('payments.list.subtitle'),
+      empty: t('payments.list.empty'),
+      loading: t('payments.list.loading'),
+      unpaidOnly: t('payments.list.unpaidOnly'),
+      manual: t('payments.list.manual'),
+      columns: {
+        dueDate: t('payments.list.columns.dueDate'),
+        invoice: t('payments.list.columns.invoice'),
+        supplier: t('payments.list.columns.supplier'),
+        bank: t('payments.list.columns.bank'),
+        amount: t('payments.list.columns.amount'),
+        status: t('payments.list.columns.status'),
+      },
+    },
+    status: {
+      TO_PAY: statusOf('TO_PAY'),
+      DUE_SOON: statusOf('DUE_SOON'),
+      OVERDUE: statusOf('OVERDUE'),
+      PAID: statusOf('PAID'),
+    } as Record<string, { label: string; icon: string; severity: string }>,
+    generate: {
+      title: t('payments.generate.title'),
+      terms: t('payments.generate.terms'),
+      termsHint: t('payments.generate.termsHint'),
+      invalidTerms: t('payments.generate.invalidTerms'),
+      confirm: t('payments.generate.confirm'),
+    },
+    invoice: {
+      title: t('payments.invoice.title'),
+      subtitle: t('payments.invoice.subtitle'),
+      add: t('payments.invoice.add'),
+      legend: t('payments.invoice.legend'),
+      generate: t('payments.invoice.generate'),
+      sumWarning: (sum: string, total: string) => t('payments.invoice.sumWarning', { sum, total }),
+      columns: {
+        dueDate: t('payments.invoice.columns.dueDate'),
+        method: t('payments.invoice.columns.method'),
+        amount: t('payments.invoice.columns.amount'),
+        status: t('payments.invoice.columns.status'),
+      },
+    },
+    form: {
+      titleInstallment: t('payments.form.titleInstallment'),
+      titleInstallmentNew: t('payments.form.titleInstallmentNew'),
+      titleManual: t('payments.form.titleManual'),
+      titleManualNew: t('payments.form.titleManualNew'),
+      dueDate: t('payments.form.dueDate'),
+      paymentDate: t('payments.form.paymentDate'),
+      description: t('payments.form.description'),
+      reason: t('payments.form.reason'),
+      bank: t('payments.form.bank'),
+      amount: t('payments.form.amount'),
+      notes: t('payments.form.notes'),
+      invoiceLink: t('payments.form.invoiceLink'),
+      required: t('payments.form.required'),
+      bankRequired: t('payments.form.bankRequired'),
+      amountInvalid: t('payments.form.amountInvalid'),
+      paymentType: t('payments.form.paymentType'),
+    },
+    actions: {
+      confirm: t('payments.actions.confirm'),
+      unconfirm: t('payments.actions.unconfirm'),
+      remove: t('payments.actions.delete'),
+    },
+    confirmDialog: {
+      title: t('payments.confirmDialog.title'),
+      preview: t('payments.confirmDialog.preview'),
+      ledgerDate: t('payments.confirmDialog.ledgerDate'),
+      ledgerDescription: t('payments.confirmDialog.ledgerDescription'),
+      ledgerReason: t('payments.confirmDialog.ledgerReason'),
+      ledgerBank: t('payments.confirmDialog.ledgerBank'),
+      ledgerType: t('payments.confirmDialog.ledgerType'),
+      ledgerAmount: t('payments.confirmDialog.ledgerAmount'),
+      ledgerStatus: t('payments.confirmDialog.ledgerStatus'),
+      balanceAuto: t('payments.confirmDialog.balanceAuto'),
+      statusPending: t('payments.confirmDialog.statusPending'),
+      statusCompleted: t('payments.confirmDialog.statusCompleted'),
+      accept: t('payments.confirmDialog.accept'),
+      success: t('payments.confirmDialog.success'),
+    },
+    dialogs: {
+      unconfirm: {
+        title: t('payments.dialogs.unconfirm.title'),
+        message: t('payments.dialogs.unconfirm.message'),
+        accept: t('payments.dialogs.unconfirm.accept'),
+        toast: t('payments.dialogs.unconfirm.toast'),
+      },
+      delete: {
+        title: t('payments.dialogs.delete.title'),
+        message: t('payments.dialogs.delete.message'),
+        accept: t('payments.dialogs.delete.accept'),
+        toast: t('payments.dialogs.delete.toast'),
+      },
+      archive: {
+        title: t('payments.dialogs.archive.title'),
+        message: t('payments.dialogs.archive.message'),
+        accept: t('payments.dialogs.archive.accept'),
+        toast: t('payments.dialogs.archive.toast'),
+      },
+      saved: t('payments.dialogs.saved'),
+    },
+    summary: {
+      title: t('payments.summary.title'),
+      empty: t('payments.summary.empty'),
+      overdue: t('payments.summary.overdue'),
+      dueSoon: t('payments.summary.dueSoon'),
+      next: t('payments.summary.next'),
+      all: t('payments.summary.all'),
+    },
+  }
+}
+
+/**
  * Sidebar items using i18n
  */
 export const useSidebarItems = (): Menu[] => {
@@ -1109,6 +1235,11 @@ export const useSidebarItems = (): Menu[] => {
           label: t('navigation.items.ledger'),
           icon: 'pi pi-table',
           route: '/ledger',
+        },
+        {
+          label: t('navigation.items.payments'),
+          icon: 'pi pi-calendar',
+          route: '/payments',
         },
       ],
     },

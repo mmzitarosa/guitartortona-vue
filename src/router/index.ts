@@ -15,6 +15,8 @@ const AddLedgerEntryView = () => import('@/views/AddLedgerEntryView.vue')
 const LedgerEntryView = () => import('@/views/LedgerEntryView.vue')
 const LedgerView = () => import('@/views/LedgerView.vue')
 const AuditView = () => import('@/views/AuditView.vue')
+const PaymentsView = () => import('@/views/PaymentsView.vue')
+const PaymentView = () => import('@/views/PaymentView.vue')
 const CustomersView = () => import('@/views/CustomersView.vue')
 
 /**
@@ -126,6 +128,30 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/payments',
+    name: 'payments',
+    component: PaymentsView,
+    meta: {
+      title: 'Scadenziario',
+    },
+  },
+  {
+    path: '/payments/new',
+    name: 'addPayment',
+    component: PaymentView,
+    meta: {
+      title: 'Nuova Scadenza',
+    },
+  },
+  {
+    path: '/payments/:id',
+    name: 'payment',
+    component: PaymentView,
+    meta: {
+      title: 'Dettaglio Scadenza',
+    },
+  },
+  {
     path: '/ledger',
     name: 'ledger',
     component: LedgerView,
@@ -146,7 +172,7 @@ router.beforeEach((to, from, next) => {
     document.title = `${to.meta.title} - Vue Guitar`
   }
   // Fatture e brogliaccio contengono costi: non accessibili senza permessi
-  const costsPage = /^\/(incomingInvoice|ledger|usedReceipt)/.test(to.path)
+  const costsPage = /^\/(incomingInvoice|ledger|usedReceipt|payments)/.test(to.path)
   if (costsPage && !useRoles().canSeeCosts) return next({ name: 'home' })
   if (/^\/(audit|customers)/.test(to.path) && !useRoles().isAdmin) return next({ name: 'home' })
   next()

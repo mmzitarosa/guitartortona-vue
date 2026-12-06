@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { documentPermissions, ledgerPermissions, receiptPermissions } from '@/utils/permissions'
+import {
+  documentPermissions,
+  ledgerPermissions,
+  paymentPermissions,
+  receiptPermissions,
+} from '@/utils/permissions'
 
 const admin = { isAdmin: true, isUser: true }
 const operator = { isAdmin: false, isUser: true }
@@ -108,5 +113,35 @@ describe('ledgerPermissions', () => {
       restore: false,
       hardDelete: false,
     })
+  })
+})
+
+describe('paymentPermissions', () => {
+  const unpaid = { invoiceId: 1 }
+  const paid = { invoiceId: 1, paymentDate: new Date() }
+
+  it("l'operatore gestisce le rate non pagate, conferma solo con fattura completata", () => {
+    expect(paymentPermissions(unpaid, operator, { status: 'DRAFT' })).toMatchObject({
+      edit: true,
+      confirm: false,
+      remove: true,
+    })
+    expect(paymentPermissions(unpaid, operator, { status: 'COMPLETED' }).confirm).toBe(true)
+  })
+
+  it("le rate pagate le modifica e annulla solo l'admin", () => {
+    expect(paymentPermissions(paid, operator)).toMatchObject({ edit: false, unconfirm: false })
+    expect(paymentPermissions(paid, admin)).toMatchObject({
+      edit: true,
+      unconfirm: true,
+      remove: false,
+    })
+  })
+
+  it('niente per ospiti, archiviate e rate di fatture archiviate', () => {
+    const none = { edit: false, confirm: false, unconfirm: false, remove: false }
+    expect(paymentPermissions({}, guest)).toEqual(none)
+    expect(paymentPermissions({ archived: true }, admin)).toEqual(none)
+    expect(paymentPermissions(unpaid, admin, { archived: true })).toEqual(none)
   })
 })

@@ -108,3 +108,35 @@ export function ledgerPermissions(
     hardDelete: false,
   }
 }
+
+export interface PaymentPermissions {
+  /** Modificare la scadenza */
+  edit: boolean
+  /** Confermare il pagamento */
+  confirm: boolean
+  /** Annullare un pagamento confermato */
+  unconfirm: boolean
+  /** Eliminare: la rata non pagata o la scadenza manuale (che viene archiviata) */
+  remove: boolean
+}
+
+/**
+ * Scadenze: le rate seguono la fattura (eliminata = sola lettura, confermarle richiede la fattura confermata).
+ * Una scadenza pagata si modifica e si annulla solo da admin.
+ */
+export function paymentPermissions(
+  payment: { archived?: boolean; paymentDate?: Date; invoiceId?: number },
+  roles: Roles,
+  invoice?: { archived?: boolean; status?: DocumentStatus },
+): PaymentPermissions {
+  const none = { edit: false, confirm: false, unconfirm: false, remove: false }
+  const manual = payment.invoiceId === undefined
+  if (!roles.isUser || payment.archived || (!manual && invoice?.archived)) return none
+  const paid = !!payment.paymentDate
+  return {
+    edit: paid ? roles.isAdmin : true,
+    confirm: !paid && (manual || invoice?.status === 'COMPLETED'),
+    unconfirm: paid && roles.isAdmin,
+    remove: !paid,
+  }
+}

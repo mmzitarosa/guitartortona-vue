@@ -3,6 +3,7 @@ import { hasRole } from '@/services/auth/authService'
 import {
   documentPermissions,
   ledgerPermissions,
+  paymentPermissions,
   receiptPermissions,
   type DocumentLike,
 } from '@/utils/permissions'
@@ -35,5 +36,10 @@ export function useRoles() {
     /** Azioni consentite su una riga del brogliaccio */
     ledgerPermissions: (entry: { archived?: boolean; status?: string }) =>
       ledgerPermissions(entry, roles),
+    /** Azioni consentite su una scadenza; per le rate serve la fattura di appartenenza */
+    paymentPermissions: (
+      payment: { archived?: boolean; paymentDate?: Date; invoiceId?: number },
+      invoice?: DocumentLike,
+    ) => paymentPermissions(payment, roles, invoice),
   }
 }

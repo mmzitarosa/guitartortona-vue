@@ -3,12 +3,14 @@ import type { IncomingInvoice, IncomingInvoiceLight } from '@/types/incomingInvo
 import type { IncomingInvoiceProduct } from '@/types/incomingInvoiceProduct'
 import { formatDate, parseDate } from '@/utils/dateUtils'
 
-type IncomingInvoiceDTO = Omit<IncomingInvoice, 'date'> & { date?: string }
+type IncomingInvoiceDTO = Omit<IncomingInvoice, 'date'> & { date?: string; payments?: unknown }
 
-const fromDTO = (dto: IncomingInvoiceDTO): IncomingInvoice => ({
-  ...dto,
-  date: parseDate(dto.date),
-})
+// I pagamenti si gestiscono a parte (paymentService): non fanno parte del modulo della fattura
+const fromDTO = (dto: IncomingInvoiceDTO): IncomingInvoice => {
+  const invoice = { ...dto, date: parseDate(dto.date) }
+  delete invoice.payments
+  return invoice
+}
 
 //Create
 export async function createIncomingInvoice(

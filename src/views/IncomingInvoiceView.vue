@@ -25,10 +25,17 @@
     :editable="editable && invoicePermissions(incomingInvoice).edit"
     @rowSelect="onRowSelect"
   />
+
+  <InvoicePayments
+    v-if="existingItem && canSeePayments"
+    :invoice="incomingInvoice"
+    :editable="editable && invoicePermissions(incomingInvoice).edit"
+  />
 </template>
 
 <script setup lang="ts">
 import IncomingInvoiceForm from '@/components/forms/incominginvoice/IncomingInvoiceForm.vue'
+import InvoicePayments from '@/components/InvoicePayments.vue'
 import IncomingInvoiceProduct from '@/components/IncomingInvoiceProduct.vue'
 import { useRoute } from 'vue-router'
 import { computed, onMounted } from 'vue'
@@ -38,7 +45,7 @@ import { useRoles } from '@/composables/useRoles'
 
 const route = useRoute()
 const id = Number(route.params.id)
-const { invoicePermissions } = useRoles()
+const { invoicePermissions, canSeeCosts: canSeePayments } = useRoles()
 
 // Usa il composable centralizzato per gestire l'invoice
 const {
