@@ -10,3 +10,6 @@ export const spacedRowsPt = {
     style: 'border-spacing: 0 0.375rem',
   },
 }
+
+/** Classe di riga per le liste semplici: angoli arrotondati e hover sulle celle */
+export const spacedRowClass = `${roundedRowClass} ${hoverTint}`

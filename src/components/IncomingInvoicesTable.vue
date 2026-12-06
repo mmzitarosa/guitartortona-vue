@@ -2,6 +2,8 @@
   <Card>
     <template #content>
       <DataTable
+        :pt="spacedRowsPt"
+        :rowClass="() => spacedRowClass"
         tableStyle="table-layout: fixed"
         class="table-dense"
         v-model:filters="filters"
@@ -120,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import { spacedRowClass, spacedRowsPt } from '@/utils/tableRows'
 import {
   Card,
   Column,

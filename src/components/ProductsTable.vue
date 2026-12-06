@@ -2,6 +2,8 @@
   <Card>
     <template #content>
       <DataTable
+        :pt="spacedRowsPt"
+        :rowClass="() => spacedRowClass"
         tableStyle="table-layout: fixed"
         class="table-dense"
         :value="products"
@@ -102,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { spacedRowClass, spacedRowsPt } from '@/utils/tableRows'
 import IconTag from '@/components/layout/IconTag.vue'
 import FilterColumnHeader from '@/components/layout/FilterColumnHeader.vue'
 import ListFilterBar from '@/components/layout/ListFilterBar.vue'

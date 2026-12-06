@@ -50,6 +50,8 @@
       </ListFilterBar>
 
       <DataTable
+        :pt="spacedRowsPt"
+        :rowClass="() => spacedRowClass"
         :value="rows"
         lazy
         paginator
@@ -203,6 +205,7 @@
 </template>
 
 <script setup lang="ts">
+import { spacedRowClass, spacedRowsPt } from '@/utils/tableRows'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Card, Column, DataTable, Dialog } from 'primevue'

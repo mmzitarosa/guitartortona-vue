@@ -1,6 +1,8 @@
 <template>
   <div v-if="hasProducts" class="mt-6">
     <DataTable
+      :pt="spacedRowsPt"
+      :rowClass="() => spacedRowClass"
       :value="products"
       dataKey="id"
       rowHover
@@ -89,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { spacedRowClass, spacedRowsPt } from '@/utils/tableRows'
 import { computed } from 'vue'
 import { Column, DataTable } from 'primevue'
 import type { UsedReceipt } from '@/types/usedReceipt'

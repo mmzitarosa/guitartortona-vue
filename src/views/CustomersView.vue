@@ -14,7 +14,8 @@
         dataKey="id"
         tableStyle="table-layout: fixed"
         class="table-dense"
-        :rowClass="() => 'cursor-pointer'"
+        :pt="spacedRowsPt"
+        :rowClass="() => `cursor-pointer ${spacedRowClass}`"
         @row-click="onRowClick"
       >
         <template #header>
@@ -73,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { spacedRowClass, spacedRowsPt } from '@/utils/tableRows'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

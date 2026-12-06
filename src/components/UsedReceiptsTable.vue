@@ -11,7 +11,8 @@
         :rows="props.filter.size"
         :first="props.filter.first"
         dataKey="id"
-        :pt="{ rowExpansion: { class: 'hover:!bg-transparent' } }"
+        :pt="receiptGroupPt"
+        :rowClass="receiptRowClass"
         :expandedRows
         :loading
         rowHover
@@ -114,17 +115,19 @@
              Ogni prodotto è una griglia con le stesse colonne della tabella: acquisto e prezzo stanno
              incolonnati sotto l'importo, il margine sotto lo stato -->
         <template #expansion="{ data }">
-          <div v-if="data.items?.length" class="pb-2 text-sm min-w-0">
+          <div v-if="data.items?.length" class="text-sm min-w-0">
             <div
               v-for="item in data.items"
               :key="item.id"
-              class="-mx-2 grid cursor-pointer grid-cols-[minmax(0,1fr)_34%_16%] items-baseline rounded py-1 hover:bg-surface-100 md:grid-cols-[minmax(0,1fr)_22%_14%] dark:hover:bg-surface-800"
+              class="relative isolate -mx-2 grid cursor-pointer grid-cols-[minmax(0,1fr)_34%_16%] items-baseline py-1 before:absolute before:content-[''] before:inset-x-1 before:inset-y-0 before:-z-10 before:rounded hover:before:bg-surface-100 md:grid-cols-[18%_minmax(0,1fr)_22%_14%] dark:hover:before:bg-surface-700"
               @click.stop="emit('productSelect', item.productId)"
             >
               <!-- Numero | categoria (piccola) sopra e "marca · descrizione" sotto -->
-              <div class="flex items-center gap-4 px-2">
-                <span class="w-14 shrink-0 font-medium md:w-16">{{ item.reference }}</span>
-                <span class="min-w-0 grow">
+              <div class="flex items-center gap-4 px-2 md:contents">
+                <span class="w-14 shrink-0 font-medium md:w-auto md:truncate md:px-2">{{
+                  item.reference
+                }}</span>
+                <span class="min-w-0 grow md:px-2">
                   <span class="block truncate text-xs text-muted-color">{{ item.category }}</span>
                   <span
                     class="block truncate"
@@ -145,7 +148,7 @@
               <!-- Dati di vendita (solo a prodotto venduto), nell'ordine: venduto il, scontrino, IVA, prezzo, margine.
                    Sotto md la riga si divide in due: data e scontrino, poi IVA e margine -->
               <template v-if="item.saleDate">
-                <div class="min-w-0 px-2 text-xs text-muted-color md:pl-[5.5rem]">
+                <div class="min-w-0 px-2 text-xs text-muted-color md:col-start-2">
                   <div
                     class="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.6fr)] gap-x-4 md:grid"
                   >
@@ -288,11 +291,33 @@ const rows = computed(() =>
 )
 
 // Nell'elenco delle eliminate lo stato mostrato è sempre "eliminata"
+// Ogni ricevuta è un blocco unico (riga + prodotti) su fondo tenue; tra i blocchi c'è lo spazio bianco
+const groupTint =
+  '[&>td]:!bg-[color-mix(in_srgb,var(--p-surface-50)_45%,white)] dark:[&>td]:!bg-surface-800'
+const receiptGroupPt = {
+  table: {
+    class: 'border-separate [&_td]:!border-b-0 [&_td]:bg-clip-padding',
+    style: 'border-spacing: 0',
+  },
+  rowExpansion: {
+    class: `hover:!bg-transparent ${groupTint} [&>td]:!pt-0 [&>td]:!pb-1 [&>td]:rounded-b-md`,
+  },
+}
+const receiptRowClass = (data: UsedReceiptLight) => {
+  const expanded = !!data.items?.length
+  const corners = expanded
+    ? '[&>td:first-child]:rounded-tl-md [&>td:last-child]:rounded-tr-md'
+    : '[&>td:first-child]:rounded-l-md [&>td:last-child]:rounded-r-md'
+  return `${groupTint} ${corners} [&>td]:!border-t-[0.5rem] [&>td]:!border-t-transparent [&>td]:!py-[0.5rem] hover:!bg-transparent hover:[&>td]:!bg-surface-100 dark:hover:[&>td]:!bg-surface-700`
+}
+
 const statusOf = (data: { status: string }) =>
   (_archived.value ? 'ARCHIVED' : data.status) as keyof typeof constants.status
 
 const expandedRows = computed(() =>
-  Object.fromEntries(rows.value.map((receipt) => [receipt.id, true])),
+  Object.fromEntries(
+    rows.value.filter((receipt) => receipt.items?.length).map((receipt) => [receipt.id, true]),
+  ),
 )
 
 const marginClass = (item: UsedReceiptLightItem) =>
