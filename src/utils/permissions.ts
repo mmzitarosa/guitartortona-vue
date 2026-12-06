@@ -122,7 +122,7 @@ export interface PaymentPermissions {
 
 /**
  * Scadenze: le rate seguono la fattura (eliminata = sola lettura, confermarle richiede la fattura confermata).
- * Una scadenza pagata si modifica e si annulla solo da admin.
+ * Una scadenza pagata si modifica e si annulla solo da admin; le rate di una fattura confermata le gestisce solo l'admin.
  */
 export function paymentPermissions(
   payment: { archived?: boolean; paymentDate?: Date; invoiceId?: number },
@@ -133,10 +133,11 @@ export function paymentPermissions(
   const manual = payment.invoiceId === undefined
   if (!roles.isUser || payment.archived || (!manual && invoice?.archived)) return none
   const paid = !!payment.paymentDate
+  const installmentsOpen = manual || roles.isAdmin || invoice?.status === 'DRAFT'
   return {
-    edit: paid ? roles.isAdmin : true,
+    edit: installmentsOpen && (paid ? roles.isAdmin : true),
     confirm: !paid && (manual || invoice?.status === 'COMPLETED'),
     unconfirm: paid && roles.isAdmin,
-    remove: !paid,
+    remove: installmentsOpen && (!paid || (manual && roles.isAdmin)),
   }
 }

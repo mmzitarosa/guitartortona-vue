@@ -129,6 +129,23 @@ describe('paymentPermissions', () => {
     expect(paymentPermissions(unpaid, operator, { status: 'COMPLETED' }).confirm).toBe(true)
   })
 
+  it("le rate di una fattura confermata le gestisce solo l'admin", () => {
+    expect(paymentPermissions(unpaid, operator, { status: 'COMPLETED' })).toMatchObject({
+      edit: false,
+      remove: false,
+    })
+    expect(paymentPermissions(unpaid, admin, { status: 'COMPLETED' })).toMatchObject({
+      edit: true,
+      remove: true,
+    })
+  })
+
+  it("la scadenza manuale pagata la elimina solo l'admin", () => {
+    const manualPaid = { paymentDate: new Date() }
+    expect(paymentPermissions(manualPaid, operator).remove).toBe(false)
+    expect(paymentPermissions(manualPaid, admin).remove).toBe(true)
+  })
+
   it("le rate pagate le modifica e annulla solo l'admin", () => {
     expect(paymentPermissions(paid, operator)).toMatchObject({ edit: false, unconfirm: false })
     expect(paymentPermissions(paid, admin)).toMatchObject({

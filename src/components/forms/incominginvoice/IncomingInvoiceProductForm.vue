@@ -154,7 +154,7 @@
         <div class="flex gap-2">
           <!-- Tasto Delete - Visualizzazione  -->
           <Button
-            v-if="canDelete && existingItem"
+            v-if="existingItem"
             type="button"
             rounded
             text
@@ -197,7 +197,6 @@
 </template>
 
 <script setup lang="ts">
-import { useRoles } from '@/composables/useRoles'
 import { Button, Divider, Fieldset, ProgressBar } from 'primevue'
 import ProductSearch from '@/components/forms/incominginvoice/ProductSearch.vue'
 import { computed } from 'vue'
@@ -236,8 +235,6 @@ interface IncomingInvoiceProductFormProps {
 withDefaults(defineProps<IncomingInvoiceProductFormProps>(), {
   loading: false,
 })
-
-const { canDelete } = useRoles()
 
 const emit = defineEmits(['submit', 'close', 'delete', 'reset', 'search', 'print'])
 const model = defineModel<IncomingInvoiceProduct>({ required: true })

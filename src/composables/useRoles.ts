@@ -25,8 +25,6 @@ export function useRoles() {
     isAdmin,
     /** Modifiche e vendite */
     canEdit: isUser,
-    /** Cancellazioni */
-    canDelete: isAdmin,
     /** Costi, fatture e brogliaccio */
     canSeeCosts: isUser,
     /** Azioni consentite su una fattura, in base a stato e ruolo */
