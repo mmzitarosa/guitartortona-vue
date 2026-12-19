@@ -1,6 +1,7 @@
 import apiClient from '@/services/api/apiClient'
 import { fetchPrintPageUrl } from '@/services/api/printService'
-import type { LedgerChoice, UsedReceipt, UsedReceiptLight } from '@/types/usedReceipt'
+import type { LedgerChoice } from '@/types/ledgerAlignment'
+import type { UsedReceipt, UsedReceiptLight } from '@/types/usedReceipt'
 import type { UsedReceiptProduct } from '@/types/usedReceiptProduct'
 import { toCustomerDTO } from '@/types/customer'
 import { formatDate, parseDate } from '@/utils/dateUtils'

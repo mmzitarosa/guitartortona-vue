@@ -208,6 +208,9 @@ export const useLedgerEntryConstants = () => {
     receiptLink: {
       label: t('cards.newRecord.receiptLinkLabel'),
     },
+    paymentLink: {
+      label: t('cards.newRecord.paymentLinkLabel'),
+    },
     confirm: {
       label: t('buttons.confirm.label'),
       icon: t('buttons.confirm.icon'),
@@ -1097,6 +1100,33 @@ export const usePaymentConstants = () => {
         method: t('payments.invoice.columns.method'),
         amount: t('payments.invoice.columns.amount'),
         status: t('payments.invoice.columns.status'),
+      },
+    },
+    ledgerAlignment: {
+      openLedger: t('payments.ledgerAlignment.openLedger'),
+      review: t('payments.ledgerAlignment.review'),
+      ignore: t('payments.ledgerAlignment.ignore'),
+      keep: t('payments.ledgerAlignment.keep'),
+      archiveRow: '',
+      toastTitle: t('payments.ledgerAlignment.toastTitle'),
+      toast: {
+        ALIGN: t('payments.ledgerAlignment.toast.ALIGN'),
+        IGNORE: t('payments.ledgerAlignment.toast.IGNORE'),
+      },
+      notice: { UPDATE: t('payments.ledgerAlignment.notice.UPDATE') },
+      title: { UPDATE: t('payments.ledgerAlignment.title.UPDATE') },
+      message: { UPDATE: t('payments.ledgerAlignment.message.UPDATE') },
+      accept: { UPDATE: t('payments.ledgerAlignment.accept.UPDATE') },
+      columns: {
+        field: t('payments.ledgerAlignment.columns.field'),
+        current: t('payments.ledgerAlignment.columns.current'),
+        proposed: t('payments.ledgerAlignment.columns.proposed'),
+      },
+      fields: {
+        date: t('payments.ledgerAlignment.fields.date'),
+        paymentMethod: t('payments.ledgerAlignment.fields.paymentMethod'),
+        bank: t('payments.ledgerAlignment.fields.bank'),
+        amount: t('payments.ledgerAlignment.fields.amount'),
       },
     },
     form: {

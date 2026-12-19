@@ -43,10 +43,10 @@
 <script setup lang="ts">
 import UsedReceiptForm from '@/components/forms/usedreceipt/UsedReceiptForm.vue'
 import UsedReceiptProduct from '@/components/UsedReceiptProduct.vue'
-import LedgerAlignmentDialog from '@/components/forms/usedreceipt/LedgerAlignmentDialog.vue'
+import LedgerAlignmentDialog from '@/components/forms/LedgerAlignmentDialog.vue'
 import { useRoute } from 'vue-router'
 import { computed, onMounted, ref, watch } from 'vue'
-import type { LedgerChoice } from '@/types/usedReceipt'
+import type { LedgerChoice } from '@/types/ledgerAlignment'
 import router from '@/router'
 import { useUsedReceipt } from '@/composables/useUsedReceipt'
 import { useRoles } from '@/composables/useRoles'

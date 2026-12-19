@@ -5,6 +5,24 @@
       class="mt-2 max-h-[1px]"
     ></ProgressBar>
 
+    <Message
+      v-if="payment?.ledgerAlignment"
+      severity="warn"
+      icon="pi pi-exclamation-triangle"
+      class="mt-4"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span>{{ constants.ledgerAlignment.notice.UPDATE }}</span>
+        <Button
+          type="button"
+          link
+          class="!p-0 underline"
+          :label="constants.ledgerAlignment.review"
+          @click="alignmentVisible = true"
+        />
+      </div>
+    </Message>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-6">
       <div v-if="!manual" class="md:col-span-2 flex items-center justify-between gap-2 min-w-0">
         <p class="font-medium truncate">{{ form.description }}</p>
@@ -84,9 +102,21 @@
         />
       </div>
 
-      <p v-if="paid" class="md:col-span-2 text-sm text-muted-color">
-        {{ constants.form.paymentDate }}: {{ formatDate(payment?.paymentDate) }}
-      </p>
+      <div v-if="paid" class="md:col-span-2 flex items-center justify-between gap-2 min-w-0">
+        <p class="text-sm text-muted-color">
+          {{ constants.form.paymentDate }}: {{ formatDate(payment?.paymentDate) }}
+        </p>
+        <Button
+          v-if="payment?.ledgerEntryId && canEdit"
+          type="button"
+          size="small"
+          text
+          icon="pi pi-book"
+          :label="constants.ledgerAlignment.openLedger"
+          class="shrink-0"
+          @click="openLedger"
+        />
+      </div>
     </div>
 
     <div class="flex justify-between items-center w-full mt-6">
@@ -165,12 +195,21 @@
     :paymentTypeHint
     @confirmed="onConfirmed"
   />
+  <LedgerAlignmentDialog
+    v-model:visible="alignmentVisible"
+    subject="payment"
+    :alignment="payment?.ledgerAlignment"
+    :loading="aligning"
+    @align="onLedgerChoice('ALIGN')"
+    @ignore="onLedgerChoice('IGNORE')"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watchEffect } from 'vue'
+import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
-import { Button, ProgressBar, useToast } from 'primevue'
+import { Button, Message, ProgressBar, useToast } from 'primevue'
+import LedgerAlignmentDialog from '@/components/forms/LedgerAlignmentDialog.vue'
 import ConfirmPaymentDialog from '@/components/forms/payment/ConfirmPaymentDialog.vue'
 import PaymentSourceField from '@/components/forms/payment/PaymentSourceField.vue'
 import InputAmountField from '@/components/layout/fields/InputAmountField.vue'
@@ -182,16 +221,19 @@ import { useBanks } from '@/composables/useBanks'
 import { useConfirmDialog } from '@/composables/useConfirmDialog'
 import { useRoles } from '@/composables/useRoles'
 import {
+  alignPaymentLedger,
   archivePayment,
   createInstallment,
   createManualPayment,
   deletePayment,
   getInvoicePayments,
   getPayment,
+  ignorePaymentLedger,
   unconfirmPayment,
   updateInstallment,
   updateManualPayment,
 } from '@/services/api/paymentService'
+import type { LedgerChoice } from '@/types/ledgerAlignment'
 import { paymentTypes } from '@/types/ledgerEntry'
 import { isManualPayment, type Payment } from '@/types/payment'
 import { formatDate } from '@/utils/dateUtils'
@@ -216,7 +258,7 @@ const unsaved = defineModel<boolean>('dirty')
 const router = useRouter()
 const constants = usePaymentConstants()
 const { banks, loading: banksLoading, loadBanks } = useBanks()
-const { paymentPermissions } = useRoles()
+const { paymentPermissions, canEdit, isAdmin } = useRoles()
 const { handleApiError } = useErrorHandler()
 const confirmDialog = useConfirmDialog()
 const toast = useToast()
@@ -228,6 +270,10 @@ const loading = ref(false)
 const saving = ref(false)
 const submitted = ref(false)
 const confirmVisible = ref(false)
+const alignmentVisible = ref(false)
+const aligning = ref(false)
+// Dopo la modifica di un pagamento non allineato la pagina si chiude alla scelta dell'admin
+const leaveAfterAlignment = ref(false)
 const paymentTypeHint = ref<'DEPOSIT' | 'BALANCE'>()
 
 const existing = computed(() => props.paymentId !== undefined)
@@ -322,8 +368,9 @@ const onSubmit = async () => {
   if (!isValid.value) return
   saving.value = true
   try {
+    let saved: Payment | undefined
     if (props.paymentId !== undefined) {
-      await (manual.value
+      saved = await (manual.value
         ? updateManualPayment(props.paymentId, form.value)
         : updateInstallment(props.paymentId, form.value))
     } else if (manual.value) {
@@ -332,13 +379,51 @@ const onSubmit = async () => {
       await createInstallment(props.invoiceId!, form.value)
     }
     toast.add({ severity: 'success', summary: constants.dialogs.saved, life: 3000 })
-    emit('done')
+    if (isAdmin && saved?.ledgerAlignment) {
+      payment.value = saved
+      init()
+      leaveAfterAlignment.value = true
+      alignmentVisible.value = true
+    } else {
+      emit('done')
+    }
   } catch (error) {
     handleApiError(error)
   } finally {
     saving.value = false
   }
 }
+
+watch(alignmentVisible, (visible) => {
+  if (!visible && leaveAfterAlignment.value) emit('done')
+})
+
+const onLedgerChoice = async (choice: LedgerChoice) => {
+  aligning.value = true
+  try {
+    payment.value = await (choice === 'ALIGN'
+      ? alignPaymentLedger(props.paymentId!)
+      : ignorePaymentLedger(props.paymentId!))
+    toast.add({
+      severity: 'success',
+      summary: constants.ledgerAlignment.toastTitle,
+      detail: constants.ledgerAlignment.toast[choice],
+      life: 3000,
+    })
+    alignmentVisible.value = false
+  } catch (error) {
+    handleApiError(error)
+  } finally {
+    aligning.value = false
+  }
+}
+
+const openLedger = () =>
+  router.push({
+    name: 'ledgerEntry',
+    params: { id: payment.value!.ledgerEntryId },
+    query: { editable: 'false' },
+  })
 
 const onRemove = async () => {
   const dialog = manual.value ? constants.dialogs.archive : constants.dialogs.delete

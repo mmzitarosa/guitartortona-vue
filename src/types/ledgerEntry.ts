@@ -19,6 +19,7 @@ export interface LedgerEntry {
   status?: LedgerEntryStatus
   archived?: boolean
   usedReceiptId?: number
+  paymentId?: number
 }
 
 export interface LedgerEntryLight {

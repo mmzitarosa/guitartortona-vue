@@ -11,6 +11,7 @@ type PaymentDTO = Omit<Payment, 'dueDate' | 'paymentDate' | 'invoiceDate'> & {
   invoiceId?: number | null
   supplier?: string | null
   ledgerEntryId?: number | null
+  ledgerAlignment?: Payment['ledgerAlignment'] | null
 }
 
 const fromDTO = (dto: PaymentDTO): Payment => ({
@@ -21,6 +22,7 @@ const fromDTO = (dto: PaymentDTO): Payment => ({
   invoiceDate: parseDate(dto.invoiceDate ?? undefined),
   invoiceStatus: dto.invoiceStatus ?? undefined,
   ledgerEntryId: dto.ledgerEntryId ?? undefined,
+  ledgerAlignment: dto.ledgerAlignment ?? undefined,
   dueDate: parseDate(dto.dueDate),
   paymentDate: parseDate(dto.paymentDate),
 })
@@ -108,6 +110,16 @@ export async function unconfirmPayment(id: number): Promise<Payment> {
 
 export async function archivePayment(id: number): Promise<void> {
   await apiClient.patch(`/payment/${id}/archive`)
+}
+
+export async function alignPaymentLedger(id: number): Promise<Payment> {
+  const { data } = await apiClient.patch<PaymentDTO>(`/payment/${id}/ledger/align`)
+  return fromDTO(data)
+}
+
+export async function ignorePaymentLedger(id: number): Promise<Payment> {
+  const { data } = await apiClient.patch<PaymentDTO>(`/payment/${id}/ledger/ignore`)
+  return fromDTO(data)
 }
 
 // Delete

@@ -1,4 +1,5 @@
 import type { Bank } from '@/types/bank'
+import type { LedgerAlignment } from '@/types/ledgerAlignment'
 
 export type PaymentStatus = 'TO_PAY' | 'DUE_SOON' | 'OVERDUE' | 'PAID'
 
@@ -23,6 +24,8 @@ export interface Payment {
   status?: PaymentStatus
   archived?: boolean
   ledgerEntryId?: number
+  /** Differenza con la riga di brogliaccio generata (solo admin) */
+  ledgerAlignment?: LedgerAlignment
 }
 
 export interface PaymentPage {

@@ -277,7 +277,8 @@
       "subtitle": "Dati Record",
       "archivedMessage": "Riga eliminata. Per modificarla ripristinala prima.",
       "pendingMessage": "Riga in bozza: generata da un altro documento, non ancora verificata.",
-      "receiptLinkLabel": "Vedi la ricevuta"
+      "receiptLinkLabel": "Vedi la ricevuta",
+      "paymentLinkLabel": "Vedi la scadenza"
     },
     "newInvoice": {
       "title": "Nuova Fattura",
@@ -802,6 +803,40 @@
     "cameraError": "Impossibile avviare la fotocamera"
   },
   "payments": {
+    "ledgerAlignment": {
+      "openLedger": "Vedi nel brogliaccio",
+      "review": "Rivedi",
+      "ignore": "Ignora",
+      "keep": "Lascia la riga",
+      "toastTitle": "Brogliaccio",
+      "toast": {
+        "ALIGN": "La riga del brogliaccio è stata allineata.",
+        "IGNORE": "La differenza è stata ignorata."
+      },
+      "notice": {
+        "UPDATE": "Il pagamento è stato modificato dopo la conferma: il brogliaccio non è allineato."
+      },
+      "title": {
+        "UPDATE": "Brogliaccio non allineato"
+      },
+      "message": {
+        "UPDATE": "Vuoi aggiornare la riga del brogliaccio con i nuovi valori del pagamento o lasciarla com'è?"
+      },
+      "accept": {
+        "UPDATE": "Allinea brogliaccio"
+      },
+      "columns": {
+        "field": "Dato",
+        "current": "Brogliaccio",
+        "proposed": "Pagamento"
+      },
+      "fields": {
+        "date": "Data",
+        "paymentMethod": "Pagamento",
+        "bank": "Banca",
+        "amount": "Importo"
+      }
+    },
     "list": {
       "title": "Scadenziario",
       "subtitle": "Pagamenti in scadenza",

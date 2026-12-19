@@ -12,6 +12,15 @@
           :label="constants.receiptLink.label"
           @click="openReceipt"
         />
+        <Button
+          v-if="ledgerEntry.paymentId && canEdit"
+          type="button"
+          size="small"
+          text
+          icon="pi pi-calendar"
+          :label="constants.paymentLink.label"
+          @click="openPayment"
+        />
       </div>
     </template>
     <template #subtitle>{{ constants.card.subtitle }}</template>
@@ -319,6 +328,9 @@ const openReceipt = () =>
     params: { id: ledgerEntry.value.usedReceiptId },
     query: { editable: 'false' },
   })
+
+const openPayment = () =>
+  router.push({ name: 'payment', params: { id: ledgerEntry.value.paymentId } })
 
 const emit = defineEmits<{
   submit: [ledgerEntry: LedgerEntry]
