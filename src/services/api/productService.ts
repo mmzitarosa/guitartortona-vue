@@ -51,6 +51,12 @@ export async function updateProduct(id: number, product: Product): Promise<Produ
   return data
 }
 
+// Aggiorna solo il prezzo di listino, riusando la modifica prodotto
+export async function updateProductPrice(id: number, price: number): Promise<Product> {
+  const product = await getProductDetail(id)
+  return updateProduct(id, { ...product, price })
+}
+
 //Others
 //Sell
 export async function addProductSale(id: number, sale: Sale): Promise<Product> {

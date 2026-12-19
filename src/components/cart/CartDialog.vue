@@ -137,17 +137,76 @@
       </div>
     </div>
   </Dialog>
+
+  <!-- Dopo la vendita: prodotti nuovi venduti sopra il prezzo di listino -->
+  <Dialog
+    v-model:visible="priceDialog"
+    modal
+    :header="t('priceUpdate.title')"
+    class="w-[36rem] max-w-[95vw]"
+    :pt="{ pcCloseButton: { root: { class: '!outline-none' } } }"
+  >
+    <div class="flex flex-col gap-4 pt-1">
+      <p class="m-0 text-muted-color">{{ t('priceUpdate.cart') }}</p>
+      <ul
+        class="list-none p-0 m-0 flex flex-col divide-y divide-surface-200 dark:divide-surface-700"
+      >
+        <li
+          v-for="item in priceCandidates"
+          :key="item.productId"
+          class="flex items-center gap-3 py-2"
+        >
+          <Checkbox
+            v-model="selectedPrices"
+            :inputId="`price-${item.productId}`"
+            :value="item.productId"
+          />
+          <label :for="`price-${item.productId}`" class="flex-1 min-w-0 cursor-pointer">
+            <div class="font-medium truncate">
+              {{ [item.brand, item.description].filter(Boolean).join(' ') }}
+            </div>
+            <div class="text-xs text-muted-color">{{ item.internalCode }}</div>
+          </label>
+          <span class="whitespace-nowrap tabular-nums text-sm">
+            {{
+              t('priceUpdate.from', {
+                from: formatCurrency(item.listPrice),
+                to: formatCurrency(item.salePrice),
+              })
+            }}
+          </span>
+        </li>
+      </ul>
+      <div class="flex justify-end gap-2 mt-2">
+        <Button
+          type="button"
+          text
+          severity="secondary"
+          :label="t('priceUpdate.reject')"
+          @click="priceDialog = false"
+        />
+        <Button
+          type="button"
+          text
+          :label="t('priceUpdate.accept')"
+          :disabled="!selectedPrices.length"
+          :loading="updatingPrices"
+          @click="onUpdatePrices"
+        />
+      </div>
+    </div>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Button, Dialog, InputNumber, OverlayBadge, useToast } from 'primevue'
+import { Button, Checkbox, Dialog, InputNumber, OverlayBadge, useToast } from 'primevue'
 import InputDateField from '@/components/layout/fields/InputDateField.vue'
 import InputTextField from '@/components/layout/fields/InputTextField.vue'
-import { useCart } from '@/composables/useCart'
+import { useCart, type CartItem } from '@/composables/useCart'
 import { useRoles } from '@/composables/useRoles'
-import { addCartSale } from '@/services/api/productService'
+import { addCartSale, updateProductPrice } from '@/services/api/productService'
 import { formatCurrency } from '@/utils/currencyUtils'
 import { useErrorHandler } from '@/utils/errorHandler'
 
@@ -161,6 +220,11 @@ const step = ref<'list' | 'confirm'>('list')
 const date = ref<Date | undefined>(new Date())
 const receiptNumber = ref<string>()
 const saving = ref(false)
+
+const priceDialog = ref(false)
+const priceCandidates = ref<CartItem[]>([])
+const selectedPrices = ref<number[]>([])
+const updatingPrices = ref(false)
 
 const open = () => {
   step.value = 'list'
@@ -184,9 +248,30 @@ const onClear = () => {
   visible.value = false
 }
 
+const onUpdatePrices = async () => {
+  updatingPrices.value = true
+  try {
+    for (const item of priceCandidates.value.filter((c) =>
+      selectedPrices.value.includes(c.productId),
+    ))
+      await updateProductPrice(item.productId, item.salePrice)
+    toast.add({ severity: 'success', summary: t('priceUpdate.done'), life: 3000 })
+    priceDialog.value = false
+    soldTick.value++
+  } catch (error) {
+    handleApiError(error)
+  } finally {
+    updatingPrices.value = false
+  }
+}
+
 const onConfirm = async () => {
   saving.value = true
   try {
+    const raised = items.value.filter(
+      (item) =>
+        item.condition === 'NEW' && item.listPrice != null && item.salePrice > item.listPrice,
+    )
     await addCartSale(
       date.value,
       receiptNumber.value || undefined,
@@ -209,6 +294,9 @@ const onConfirm = async () => {
     receiptNumber.value = undefined
     date.value = new Date()
     soldTick.value++
+    priceCandidates.value = raised
+    selectedPrices.value = raised.map((item) => item.productId)
+    priceDialog.value = raised.length > 0
   } catch (error) {
     handleApiError(error)
   } finally {

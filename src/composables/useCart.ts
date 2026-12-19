@@ -9,6 +9,9 @@ export interface CartItem {
   salePrice: number
   vat: number
   notes?: string
+  // Condizione e prezzo di listino al momento dell'inserimento, per proporre l'aggiornamento prezzo dei nuovi
+  condition?: 'NEW' | 'USED'
+  listPrice?: number
   // Giacenza al momento dell'inserimento, per limitare la quantità
   stock: number
 }

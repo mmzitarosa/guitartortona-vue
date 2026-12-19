@@ -705,7 +705,18 @@
     "PAYMENT_NOT_DELETABLE": "Si possono eliminare solo le rate non pagate di una fattura attiva.",
     "PAYMENT_NOT_ARCHIVED": "Elimina prima la scadenza manuale.",
     "PAYMENT_NOT_MANUAL": "Le rate seguono la loro fattura.",
-    "PAYMENT_NOT_INVOICE": "La scadenza non è una rata di fattura."
+    "PAYMENT_NOT_INVOICE": "La scadenza non è una rata di fattura.",
+    "PAYMENTS_EXCEED_INVOICE": "La somma delle rate supera il totale della fattura.",
+    "INVOICE_NOT_DRAFT": "Le rate di una fattura confermata può gestirle solo un admin."
+  },
+  "priceUpdate": {
+    "title": "Aggiorna prezzo",
+    "single": "Aggiornare il prezzo del prodotto da {from} a {to}?",
+    "cart": "Seleziona i prodotti da aggiornare.",
+    "from": "{from} → {to}",
+    "accept": "Aggiorna",
+    "reject": "Chiudi",
+    "done": "Prezzi aggiornati"
   },
   "cart": {
     "title": "Carrello",
