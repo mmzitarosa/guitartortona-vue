@@ -38,6 +38,10 @@
         v-for="(entry, index) in entries"
         :key="index"
         class="relative ms-6 mb-3 last:mb-0 px-3 py-2 rounded-lg transition-colors hover:bg-surface-100 dark:hover:bg-surface-800"
+        :class="{ 'cursor-pointer': isEditable(entry) }"
+        :tabindex="isEditable(entry) ? 0 : undefined"
+        @click="isEditable(entry) && emit('editSale', entry)"
+        @keydown.enter="isEditable(entry) && emit('editSale', entry)"
       >
         <span
           class="absolute -start-[2.35rem] top-3 flex items-center justify-center w-7 h-7 rounded-full ring-4 ring-surface-100 dark:ring-surface-900 text-white"
@@ -162,8 +166,12 @@ import { formatCurrency } from '@/utils/currencyUtils'
 
 const props = defineProps<{ productId?: number; refreshKey?: unknown }>()
 
+const emit = defineEmits<{ editSale: [entry: TimelineEntry] }>()
+
 const { t, te } = useI18n()
-const { canSeeCosts, isAdmin } = useRoles()
+const { canSeeCosts, isAdmin, salePermissions } = useRoles()
+const isEditable = (e: TimelineEntry) =>
+  e.type === 'SALE' && !!e.sales?.length && salePermissions(e.date).edit
 const timeline = ref<ProductTimeline>({ purchased: 0, sold: 0, entries: [] })
 const loading = ref(false)
 // Costi e prezzi di vendita restano nascosti finché non si clicca sull'occhio

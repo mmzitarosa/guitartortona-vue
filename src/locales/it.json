@@ -301,7 +301,9 @@
       "legend": "Inserisci Prodotto"
     },
     "sale": {
-      "legend": "Vendita"
+      "legend": "Vendita",
+      "editLegend": "Modifica vendita",
+      "pickLegend": "Scegli la vendita"
     },
     "stockAdjustment": {
       "legend": "Rettifica giacenza"

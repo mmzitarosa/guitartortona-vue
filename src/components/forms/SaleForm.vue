@@ -72,7 +72,7 @@
             </div>
             <div class="flex items-center gap-2">
               <Button
-                v-if="existingItem"
+                v-if="existingItem && canDelete"
                 type="button"
                 rounded
                 text
@@ -151,6 +151,7 @@ interface SaleFormProps {
   pristine?: boolean
   existingItem?: boolean
   max?: number
+  canDelete?: boolean
 }
 
 const props = withDefaults(defineProps<SaleFormProps>(), {

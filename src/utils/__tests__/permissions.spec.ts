@@ -4,6 +4,7 @@ import {
   ledgerPermissions,
   paymentPermissions,
   receiptPermissions,
+  salePermissions,
 } from '@/utils/permissions'
 
 const admin = { isAdmin: true, isUser: true }
@@ -160,5 +161,21 @@ describe('paymentPermissions', () => {
     expect(paymentPermissions({}, guest)).toEqual(none)
     expect(paymentPermissions({ archived: true }, admin)).toEqual(none)
     expect(paymentPermissions(unpaid, admin, { archived: true })).toEqual(none)
+  })
+})
+
+describe('salePermissions', () => {
+  const now = new Date()
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('-')
+
+  it("l'admin agisce sempre, l'operatore solo sulle vendite di oggi, l'ospite mai", () => {
+    const yes = { edit: true, remove: true }
+    const no = { edit: false, remove: false }
+    expect(salePermissions('2020-01-01', admin)).toEqual(yes)
+    expect(salePermissions(today, operator)).toEqual(yes)
+    expect(salePermissions('2020-01-01', operator)).toEqual(no)
+    expect(salePermissions(today, guest)).toEqual(no)
   })
 })

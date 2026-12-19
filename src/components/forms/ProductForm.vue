@@ -212,6 +212,7 @@
       class="lg:col-start-2 lg:row-span-2"
       :productId="product.id"
       :refreshKey="historyKey"
+      @editSale="openSale"
     />
   </div>
 
@@ -228,12 +229,59 @@
   />
 
   <Dialog
+    :visible="!!groupEntry"
+    @update:visible="groupEntry = undefined"
+    modal
+    :focusOnShow="false"
+    :header="saleConstants.fieldset.pickLegend"
+    class="w-[28rem] max-w-[95vw]"
+  >
+    <ul class="flex flex-col gap-2">
+      <li
+        v-for="sale in groupEntry?.sales"
+        :key="sale.id"
+        class="flex items-center gap-3 rounded-lg px-3 py-2 bg-surface-100 dark:bg-surface-800"
+      >
+        <div class="min-w-0 grow">
+          <div class="text-sm font-medium">
+            {{ sale.quantity }} × {{ formatCurrency(groupEntry?.price) }}
+          </div>
+          <div class="text-xs text-muted-color truncate">
+            {{ sale.receiptNumber || '-' }}
+          </div>
+        </div>
+        <Button
+          icon="pi pi-pencil"
+          rounded
+          text
+          severity="secondary"
+          :aria-label="saleConstants.fieldset.editLegend"
+          @click="openSaleEdit(groupEntry!, sale)"
+        />
+        <Button
+          v-if="salePermissions(groupEntry?.date).remove"
+          icon="pi pi-trash"
+          rounded
+          text
+          severity="secondary"
+          :aria-label="t('dialogs.delete.title')"
+          @click="deleteGroupedSale(sale)"
+        />
+      </li>
+    </ul>
+  </Dialog>
+
+  <Dialog
     :visible="saleDialog"
     @update:visible="(visible: boolean) => (visible ? (saleDialog = true) : onSaleClose())"
     modal
     :focusOnShow="false"
     :pt="{ pcCloseButton: { root: { class: '!outline-none' } } }"
-    :header="saleConstants.fieldset.legend"
+    :header="
+      saleForm.existingItem.value
+        ? saleConstants.fieldset.editLegend
+        : saleConstants.fieldset.legend
+    "
     class="w-[40rem] max-w-[95vw]"
   >
     <SaleForm
@@ -242,14 +290,16 @@
       @reset="saleForm.handleReset"
       @close="onSaleClose"
       @cart="onAddToCart"
+      @delete="onSaleDelete"
       editable
+      :canDelete="canDeleteEdited"
       :loading="saleForm.loading.value"
       :validation="saleForm.validation.value"
       :changes="saleForm.changes.value"
       :dirty="saleForm.dirty.value"
       :pristine="saleForm.pristine.value"
       :existingItem="saleForm.existingItem.value"
-      :max="product.stock || 0"
+      :max="(product.stock || 0) + editedQuantity"
     />
   </Dialog>
 
@@ -291,6 +341,8 @@
 import { useRoles } from '@/composables/useRoles'
 import AdminOnlyIcon from '@/components/layout/AdminOnlyIcon.vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { formatCurrency } from '@/utils/currencyUtils'
 import { computed, onMounted, ref } from 'vue'
 import Card from 'primevue/card'
 import { Button, Dialog, ProgressBar } from 'primevue'
@@ -313,6 +365,7 @@ import { useProductStockAdjustment } from '@/composables/useProductStockAdjustme
 import { useProductPrintConstants } from '@/utils/i18nConstants'
 
 const { canEdit } = useRoles()
+const { t } = useI18n()
 const router = useRouter()
 
 const openReceipt = () =>
@@ -404,14 +457,28 @@ const printDialog = ref(false)
 
 const historyKey = ref(0)
 
-const { saleConstants, saleDialog, saleForm, onSaleClose, onAddToCart, onSaleSubmit } =
-  useProductSale({
-    product,
-    productId: () => props.id as number,
-    historyKey,
-    setProduct,
-    loadProduct,
-  })
+const {
+  saleConstants,
+  saleDialog,
+  saleForm,
+  onSaleClose,
+  onAddToCart,
+  onSaleSubmit,
+  onSaleDelete,
+  openSale,
+  openSaleEdit,
+  deleteGroupedSale,
+  groupEntry,
+  editedQuantity,
+  canDeleteEdited,
+  salePermissions,
+} = useProductSale({
+  product,
+  productId: () => props.id as number,
+  historyKey,
+  setProduct,
+  loadProduct,
+})
 
 const { adjustConstants, adjustDialog, adjustForm, openAdjustment, onAdjustClose, onAdjustSubmit } =
   useProductStockAdjustment({ product, historyKey, setProduct })

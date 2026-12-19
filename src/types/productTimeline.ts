@@ -12,6 +12,13 @@ export interface TimelineFieldChange {
   newValue?: string
 }
 
+export interface SaleRef {
+  id: number
+  quantity: number
+  receiptNumber?: string
+  notes?: string
+}
+
 export interface TimelineEntry {
   type: TimelineEntryType
   /** yyyy-MM-dd */
@@ -33,6 +40,8 @@ export interface TimelineEntry {
   supplier?: string
   receiptId?: number
   receiptNumber?: string
+  /** Vendite della voce, più d'una se raggruppate (solo per chi vede i prezzi) */
+  sales?: SaleRef[]
   /** Campi poi sovrascritti da una modifica successiva */
   superseded?: string[]
   changes?: TimelineFieldChange[]

@@ -614,6 +614,8 @@ export const useProductSaleConstants = () => {
   return {
     fieldset: {
       legend: t('fieldset.sale.legend'),
+      editLegend: t('fieldset.sale.editLegend'),
+      pickLegend: t('fieldset.sale.pickLegend'),
     },
     date: {
       label: t('common.labels.date'),

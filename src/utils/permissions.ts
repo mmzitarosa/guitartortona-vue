@@ -141,3 +141,22 @@ export function paymentPermissions(
     remove: installmentsOpen && (!paid || (manual && roles.isAdmin)),
   }
 }
+
+export interface SalePermissions {
+  /** Modificare la vendita */
+  edit: boolean
+  /** Eliminare la vendita */
+  remove: boolean
+}
+
+const todayIso = () => {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+/** Vendita nello storico prodotto: l'admin agisce sempre, l'operatore solo sulle vendite di oggi (data yyyy-MM-dd). */
+export function salePermissions(saleDate: string | undefined, roles: Roles): SalePermissions {
+  const allowed = roles.isAdmin || (roles.isUser && saleDate === todayIso())
+  return { edit: allowed, remove: allowed }
+}

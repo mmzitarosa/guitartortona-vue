@@ -67,6 +67,19 @@ export async function addProductSale(id: number, sale: Sale): Promise<Product> {
   return data
 }
 
+export async function updateSale(id: number, sale: Sale): Promise<Product> {
+  const { data } = await apiClient.put<Product>(`/sale/${id}`, {
+    ...sale,
+    date: formatDate(sale.date),
+  })
+  return data
+}
+
+export async function deleteSale(id: number): Promise<Product> {
+  const { data } = await apiClient.delete<Product>(`/sale/${id}`)
+  return data
+}
+
 //Stock adjustment
 export async function adjustProductStock(
   id: number,
