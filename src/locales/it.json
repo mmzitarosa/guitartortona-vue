@@ -1,5 +1,6 @@
 {
   "common": {
+    "adminOnly": "Solo admin",
     "dialog": {
       "close": "Chiudi",
       "errorTitle": "Errore",

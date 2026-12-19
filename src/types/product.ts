@@ -18,6 +18,7 @@ export interface Product {
   stock?: number
   pendingStock?: number
   sales?: Sale[]
+  adminOnly?: boolean
 }
 
 export interface ProductLight {
@@ -30,4 +31,5 @@ export interface ProductLight {
   stock?: number
   pendingStock?: number
   available?: boolean
+  adminOnly?: boolean
 }

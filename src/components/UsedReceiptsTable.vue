@@ -60,20 +60,25 @@
 
           <template #body="{ data }">
             <!-- Sotto md data e numero non hanno colonna propria: stanno sopra il cliente, nello stesso ordine -->
-            <p class="truncate text-xs text-muted-color md:hidden">
-              {{ [data.number, formatDate(data.date)].filter(Boolean).join(' • ') }}
-            </p>
-            <p
-              v-if="data.customer"
-              class="truncate"
-              v-tooltip.top="data.customer"
-              v-tooltip-if-truncated
-            >
-              {{ data.customer }}
-            </p>
-            <p v-if="data.customerCity" class="truncate text-xs text-muted-color">
-              {{ data.customerCity }}
-            </p>
+            <div class="flex items-center gap-2">
+              <AdminOnlyIcon v-if="_archived" />
+              <div class="min-w-0 grow">
+                <p class="truncate text-xs text-muted-color md:hidden">
+                  {{ [data.number, formatDate(data.date)].filter(Boolean).join(' • ') }}
+                </p>
+                <p
+                  v-if="data.customer"
+                  class="truncate"
+                  v-tooltip.top="data.customer"
+                  v-tooltip-if-truncated
+                >
+                  {{ data.customer }}
+                </p>
+                <p v-if="data.customerCity" class="truncate text-xs text-muted-color">
+                  {{ data.customerCity }}
+                </p>
+              </div>
+            </div>
           </template>
         </Column>
         <Column
@@ -206,6 +211,7 @@
 </template>
 
 <script setup lang="ts">
+import AdminOnlyIcon from '@/components/layout/AdminOnlyIcon.vue'
 import {
   Card,
   Column,

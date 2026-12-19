@@ -40,12 +40,17 @@
             />
           </template>
           <template #body="{ data }">
-            <p class="truncate text-xs text-muted-color">
-              {{ getCategory(data.categoryId)?.name }}
-            </p>
-            <p class="truncate" v-tooltip.top="productLabel(data)" v-tooltip-if-truncated>
-              {{ productLabel(data) }}
-            </p>
+            <div class="flex items-center gap-2">
+              <AdminOnlyIcon v-if="data.adminOnly" />
+              <div class="min-w-0 grow">
+                <p class="truncate text-xs text-muted-color">
+                  {{ getCategory(data.categoryId)?.name }}
+                </p>
+                <p class="truncate" v-tooltip.top="productLabel(data)" v-tooltip-if-truncated>
+                  {{ productLabel(data) }}
+                </p>
+              </div>
+            </div>
           </template>
         </Column>
         <Column class="w-[20%] md:w-[16%]" bodyStyle="text-align:center">
@@ -106,6 +111,7 @@
 <script setup lang="ts">
 import { spacedRowClass, spacedRowsPt } from '@/utils/tableRows'
 import IconTag from '@/components/layout/IconTag.vue'
+import AdminOnlyIcon from '@/components/layout/AdminOnlyIcon.vue'
 import FilterColumnHeader from '@/components/layout/FilterColumnHeader.vue'
 import ListFilterBar from '@/components/layout/ListFilterBar.vue'
 import {

@@ -4,6 +4,7 @@
       <template #title>
         <div class="flex flex-wrap items-start justify-between gap-2">
           <span>{{ constants.card.title + condition }}</span>
+          <AdminOnlyIcon v-if="product.adminOnly" class="order-last ml-auto" />
           <Button
             v-if="product.usedReceiptId && canEdit"
             type="button"
@@ -288,6 +289,7 @@
 
 <script setup lang="ts">
 import { useRoles } from '@/composables/useRoles'
+import AdminOnlyIcon from '@/components/layout/AdminOnlyIcon.vue'
 import { useRouter } from 'vue-router'
 import { computed, onMounted, ref } from 'vue'
 import Card from 'primevue/card'

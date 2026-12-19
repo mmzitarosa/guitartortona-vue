@@ -83,20 +83,27 @@
              sotto md anche data e stato, e le altre colonne sono nascoste -->
         <Column class="w-[56%] md:w-[30%] xl:w-[20%]" :header="constants.columns.description">
           <template #body="{ data }">
-            <p class="truncate text-xs text-muted-color md:hidden">{{ formatDate(data.date) }}</p>
-            <p class="truncate" v-tooltip.top="data.description" v-tooltip-if-truncated>
-              {{ data.description }}
-            </p>
-            <p
-              class="truncate text-xs text-muted-color"
-              v-tooltip.top="data.reason"
-              v-tooltip-if-truncated
-            >
-              {{ data.reason }}
-            </p>
-            <p class="truncate text-xs text-muted-color xl:hidden">
-              {{ secondaryInfo(data) }}
-            </p>
+            <div class="flex items-center gap-2">
+              <AdminOnlyIcon v-if="_archived" />
+              <div class="min-w-0 grow">
+                <p class="truncate text-xs text-muted-color md:hidden">
+                  {{ formatDate(data.date) }}
+                </p>
+                <p class="truncate" v-tooltip.top="data.description" v-tooltip-if-truncated>
+                  {{ data.description }}
+                </p>
+                <p
+                  class="truncate text-xs text-muted-color"
+                  v-tooltip.top="data.reason"
+                  v-tooltip-if-truncated
+                >
+                  {{ data.reason }}
+                </p>
+                <p class="truncate text-xs text-muted-color xl:hidden">
+                  {{ secondaryInfo(data) }}
+                </p>
+              </div>
+            </div>
           </template>
         </Column>
         <Column
@@ -210,6 +217,7 @@
 </template>
 
 <script setup lang="ts">
+import AdminOnlyIcon from '@/components/layout/AdminOnlyIcon.vue'
 import { spacedRowClass, spacedRowsPt } from '@/utils/tableRows'
 import { computed, onMounted, ref, type Ref, watch } from 'vue'
 import {

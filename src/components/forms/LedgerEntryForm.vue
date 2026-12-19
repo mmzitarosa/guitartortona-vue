@@ -3,6 +3,7 @@
     <template #title>
       <div class="flex flex-wrap items-start justify-between gap-2">
         <span>{{ existingItem ? constants.card.titleExisting : constants.card.title }}</span>
+        <AdminOnlyIcon v-if="ledgerEntry.archived" class="order-last ml-auto" />
         <Button
           v-if="ledgerEntry.usedReceiptId && canEdit"
           type="button"
@@ -285,6 +286,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useRoles } from '@/composables/useRoles'
+import AdminOnlyIcon from '@/components/layout/AdminOnlyIcon.vue'
 import { computed, onMounted } from 'vue'
 import Card from 'primevue/card'
 import { Button, Message, ProgressBar } from 'primevue'

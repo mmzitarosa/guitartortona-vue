@@ -1,8 +1,11 @@
 <template>
   <Card>
-    <template #title>{{
-      existingItem ? constants.card.titleExisting : constants.card.title
-    }}</template>
+    <template #title>
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <span>{{ existingItem ? constants.card.titleExisting : constants.card.title }}</span>
+        <AdminOnlyIcon v-if="model.archived" />
+      </div>
+    </template>
     <template #subtitle>{{ constants.card.subtitle }}</template>
     <template #content>
       <ProgressBar
@@ -187,6 +190,7 @@
 
 <script setup lang="ts">
 import { useRoles } from '@/composables/useRoles'
+import AdminOnlyIcon from '@/components/layout/AdminOnlyIcon.vue'
 import { computed, onMounted } from 'vue'
 import Card from 'primevue/card'
 import { Button, Message, ProgressBar } from 'primevue'
