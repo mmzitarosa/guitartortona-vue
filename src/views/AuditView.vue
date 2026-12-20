@@ -3,6 +3,16 @@
     <template #title>{{ t('audit.title') }}</template>
     <template #content>
       <ListFilterBar :hasFilters class="mb-4" @clear="onReset">
+        <SelectField
+          v-model="period"
+          inputId="audit-period"
+          :options="periodOptions"
+          optionValue="value"
+          optionLabel="label"
+          showClear
+          :label="t('audit.filters.period')"
+          class="w-full md:w-48"
+        />
         <InputTextField
           v-model="form.username"
           inputId="audit-user"
@@ -52,7 +62,7 @@
       <DataTable
         :pt="spacedRowsPt"
         :rowClass="() => spacedRowClass"
-        :value="rows"
+        :value="groups"
         lazy
         paginator
         :rows="size"
@@ -66,7 +76,7 @@
         dataKey="id"
         selectionMode="single"
         @page="onPage"
-        @rowSelect="(e: { data: AuditLog }) => (selected = e.data)"
+        @rowSelect="(e: { data: AuditGroup }) => (selected = e.data)"
       >
         <template #empty>{{ t('audit.empty') }}</template>
         <!-- Data, campo e valore nuovo sono i dati che interessano: hanno più spazio e peso.
@@ -84,7 +94,7 @@
             <p class="truncate text-xs text-muted-color">{{ formatTime(data.date) }}</p>
           </template>
         </Column>
-        <Column class="w-[55%] md:w-[17%]">
+        <Column class="w-[55%] md:w-[27%]">
           <template #header>
             <FilterColumnHeader
               :label="`${t('audit.columns.entity')} / ${t('audit.columns.user').toLowerCase()}`"
@@ -99,50 +109,45 @@
               class="block truncate text-primary hover:underline"
               @click.stop
             >
-              {{ entityLabel(data.entityType) }} #{{ data.entityId }}
+              {{ entityName(data) }}
             </RouterLink>
-            <p v-else class="truncate">{{ entityLabel(data.entityType) }} #{{ data.entityId }}</p>
-            <p class="truncate text-xs text-muted-color">{{ data.username }}</p>
-            <!-- Sotto md campo e valori non hanno colonna propria: stanno sotto utente, nell'ordine della tabella larga -->
-            <p v-if="data.field" class="truncate text-xs text-muted-color md:hidden">
-              {{ fieldLabel(data.field) }}: {{ data.oldValue }} → {{ data.newValue }}
+            <p v-else class="truncate">{{ entityName(data) }}</p>
+            <p class="truncate text-xs text-muted-color">
+              {{ entityLabel(data.entityType) }} · {{ data.username }}
+            </p>
+            <!-- Sotto md le modifiche non hanno colonna propria: stanno sotto utente, nell'ordine della tabella larga -->
+            <p
+              v-for="change in visibleChanges(data)"
+              :key="change.field"
+              class="truncate text-xs text-muted-color md:hidden"
+            >
+              {{ changeText(change) }}
             </p>
           </template>
         </Column>
         <Column
-          class="w-[17%]"
+          class="w-[48%] xl:w-[46%]"
           headerClass="hidden md:table-cell"
           bodyClass="hidden md:table-cell"
-          :header="t('audit.columns.field')"
+          :header="t('audit.columns.changes')"
         >
           <template #body="{ data }">
-            <span class="line-clamp-2 break-words font-medium">
-              {{ data.field ? fieldLabel(data.field) : '' }}
-            </span>
-          </template>
-        </Column>
-        <Column
-          class="w-[19%]"
-          headerClass="hidden md:table-cell"
-          bodyClass="hidden md:table-cell"
-          :header="t('audit.columns.oldValue')"
-        >
-          <template #body="{ data }">
-            <span class="line-clamp-2 break-words text-muted-color">
-              {{ data.field ? data.oldValue : '' }}
-            </span>
-          </template>
-        </Column>
-        <Column
-          class="w-[22%] xl:w-[20%]"
-          headerClass="hidden md:table-cell"
-          bodyClass="hidden md:table-cell"
-          :header="t('audit.columns.newValue')"
-        >
-          <template #body="{ data }">
-            <span class="line-clamp-2 break-words font-medium">
-              {{ data.field ? data.newValue : '' }}
-            </span>
+            <p
+              v-for="change in visibleChanges(data)"
+              :key="change.field"
+              class="truncate"
+              v-tooltip="changeText(change)"
+              v-tooltip-if-truncated
+            >
+              <span class="font-medium">{{ fieldLabel(change.field) }}:</span>
+              <span class="text-muted-color"
+                >{{ fieldValue(change.field, change.oldValue) }} →</span
+              >
+              {{ fieldValue(change.field, change.newValue) }}
+            </p>
+            <p v-if="hiddenChanges(data)" class="text-xs text-muted-color">
+              {{ t('audit.moreChanges', { count: hiddenChanges(data) }) }}
+            </p>
           </template>
         </Column>
         <Column class="w-[14%] md:w-[12%] xl:w-[14%]" bodyStyle="text-align:center">
@@ -174,33 +179,42 @@
     class="w-[95vw] max-w-2xl"
     @update:visible="selected = null"
   >
-    <dl v-if="selected" class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-      <dt class="text-muted-color">{{ t('audit.columns.date') }}</dt>
-      <dd>{{ formatDateTime(selected.date) }}</dd>
-      <dt class="text-muted-color">{{ t('audit.columns.user') }}</dt>
-      <dd>{{ selected.username }}</dd>
-      <dt class="text-muted-color">{{ t('audit.columns.entity') }}</dt>
-      <dd>
-        <RouterLink
-          v-if="entityRoute(selected)"
-          :to="entityRoute(selected)!"
-          class="text-primary hover:underline"
-        >
-          {{ entityLabel(selected.entityType) }} #{{ selected.entityId }}
-        </RouterLink>
-        <template v-else>{{ entityLabel(selected.entityType) }} #{{ selected.entityId }}</template>
-      </dd>
-      <dt class="text-muted-color">{{ t('audit.columns.operation') }}</dt>
-      <dd>{{ t(`audit.operations.${selected.operation}`) }}</dd>
-      <template v-if="selected.field">
-        <dt class="text-muted-color">{{ t('audit.columns.field') }}</dt>
-        <dd>{{ fieldLabel(selected.field) }}</dd>
-      </template>
-      <dt class="text-muted-color">{{ t('audit.columns.oldValue') }}</dt>
-      <dd class="whitespace-pre-wrap break-words min-w-0">{{ pretty(selected.oldValue) }}</dd>
-      <dt class="text-muted-color">{{ t('audit.columns.newValue') }}</dt>
-      <dd class="whitespace-pre-wrap break-words min-w-0">{{ pretty(selected.newValue) }}</dd>
-    </dl>
+    <template v-if="selected">
+      <p class="mb-4">{{ sentence(selected) }}</p>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        <dt class="text-muted-color">{{ t('audit.columns.date') }}</dt>
+        <dd>{{ formatDateTime(selected.date) }}</dd>
+        <dt class="text-muted-color">{{ t('audit.columns.user') }}</dt>
+        <dd>{{ selected.username }}</dd>
+        <dt class="text-muted-color">{{ t('audit.columns.entity') }}</dt>
+        <dd>
+          <RouterLink
+            v-if="entityRoute(selected)"
+            :to="entityRoute(selected)!"
+            class="text-primary hover:underline"
+          >
+            {{ entityName(selected) }}
+          </RouterLink>
+          <template v-else>{{ entityName(selected) }}</template>
+          <span class="text-muted-color"> · {{ entityLabel(selected.entityType) }}</span>
+        </dd>
+        <dt class="text-muted-color">{{ t('audit.columns.operation') }}</dt>
+        <dd>{{ t(`audit.operations.${selected.operation}`) }}</dd>
+        <template v-for="change in selected.changes" :key="change.field">
+          <dt class="text-muted-color">{{ fieldLabel(change.field) }}</dt>
+          <dd class="min-w-0 break-words">
+            <span class="text-muted-color">{{ fieldValue(change.field, change.oldValue) }} → </span>
+            {{ fieldValue(change.field, change.newValue) }}
+          </dd>
+        </template>
+        <template v-if="!selected.changes.length">
+          <dt class="text-muted-color">{{ t('audit.columns.oldValue') }}</dt>
+          <dd class="whitespace-pre-wrap break-words min-w-0">{{ pretty(selected.oldValue) }}</dd>
+          <dt class="text-muted-color">{{ t('audit.columns.newValue') }}</dt>
+          <dd class="whitespace-pre-wrap break-words min-w-0">{{ pretty(selected.newValue) }}</dd>
+        </template>
+      </dl>
+    </template>
   </Dialog>
 </template>
 
@@ -218,7 +232,9 @@ import ListFilterBar from '@/components/layout/ListFilterBar.vue'
 import { getAuditLog } from '@/services/api/auditService'
 import { useErrorHandler } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/dateUtils'
-import type { AuditLog } from '@/types/audit'
+import { formatCurrency } from '@/utils/currencyUtils'
+import { groupAuditLogs } from '@/utils/auditGroups'
+import type { AuditGroup, AuditLog } from '@/types/audit'
 
 const { t, te } = useI18n()
 const { handleApiError } = useErrorHandler()
@@ -257,7 +273,8 @@ const total = ref(0)
 const page = ref(0)
 const size = ref(15)
 const loading = ref(false)
-const selected = ref<AuditLog | null>(null)
+const groups = computed(() => groupAuditLogs(rows.value))
+const selected = ref<AuditGroup | null>(null)
 
 const entityLabel = (type: string) =>
   te(`audit.entities.${type}`) ? t(`audit.entities.${type}`) : type
@@ -268,7 +285,7 @@ const ENTITY_ROUTES: Record<string, string> = {
   UsedReceipt: 'usedReceipt',
   LedgerEntry: 'ledgerEntry',
 }
-const entityRoute = (log: AuditLog) => {
+const entityRoute = (log: AuditGroup) => {
   const name = ENTITY_ROUTES[log.entityType]
   return name && log.operation !== 'DELETE'
     ? { name, params: { id: log.entityId }, query: { editable: 'false' } }
@@ -276,6 +293,56 @@ const entityRoute = (log: AuditLog) => {
 }
 const fieldLabel = (field: string) =>
   te(`audit.fields.${field}`) ? t(`audit.fields.${field}`) : field
+const entityName = (group: AuditGroup) =>
+  group.entityName || `${entityLabel(group.entityType)} #${group.entityId}`
+
+const PRICE_FIELDS = ['price', 'purchasePrice']
+const fieldValue = (field: string, value?: string) =>
+  value == null || value === ''
+    ? t('audit.emptyValue')
+    : PRICE_FIELDS.includes(field) && !isNaN(Number(value))
+      ? (formatCurrency(Number(value)) ?? value)
+      : value
+
+type Change = AuditGroup['changes'][number]
+const changeText = (change: Change) =>
+  `${fieldLabel(change.field)}: ${fieldValue(change.field, change.oldValue)} → ${fieldValue(change.field, change.newValue)}`
+
+// In tabella al massimo due modifiche per voce, il resto sta nel dettaglio
+const MAX_CHANGES = 2
+const visibleChanges = (group: AuditGroup) => group.changes.slice(0, MAX_CHANGES)
+const hiddenChanges = (group: AuditGroup) => Math.max(0, group.changes.length - MAX_CHANGES)
+
+const sentence = (group: AuditGroup) =>
+  t(`audit.sentences.${group.operation}`, {
+    user: group.username || t('audit.unknownUser'),
+    entity: entityLabel(group.entityType).toLowerCase(),
+    name: entityName(group),
+  })
+
+const PERIOD_DAYS: Record<string, number> = { today: 1, last7Days: 7 }
+const periodOptions = computed(() =>
+  Object.keys(PERIOD_DAYS).map((value) => ({ value, label: t(`audit.filters.${value}`) })),
+)
+const periodStart = (days: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() - (days - 1))
+  return date
+}
+// Il periodo rapido è un'abbreviazione dei filtri data: risulta selezionato solo finché le date coincidono
+const period = computed<string | undefined>({
+  get: () =>
+    Object.keys(PERIOD_DAYS).find(
+      (key) =>
+        form.from?.toDateString() === periodStart(PERIOD_DAYS[key]).toDateString() &&
+        form.to?.toDateString() === new Date().toDateString(),
+    ),
+  set: (value) => {
+    form.from = value ? periodStart(PERIOD_DAYS[value]) : undefined
+    form.to = value ? new Date() : undefined
+  },
+})
+
 const SEVERITIES: Record<string, string> = {
   CREATE: 'success',
   DELETE: 'danger',

@@ -751,7 +751,8 @@
       "operation": "Operazione",
       "field": "Campo",
       "oldValue": "Prima",
-      "newValue": "Dopo"
+      "newValue": "Dopo",
+      "changes": "Modifiche"
     },
     "filters": {
       "user": "Utente",
@@ -759,7 +760,10 @@
       "operation": "Operazione",
       "from": "Filtra da",
       "to": "Filtra a",
-      "all": "Tutte"
+      "all": "Tutte",
+      "today": "Oggi",
+      "last7Days": "Ultimi 7 giorni",
+      "period": "Periodo"
     },
     "operations": {
       "CREATE": "Creazione",
@@ -806,7 +810,17 @@
       "notes": "Note"
     },
     "detail": "Dettaglio",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "emptyValue": "vuoto",
+    "unknownUser": "Un utente",
+    "moreChanges": "+ altre {count}",
+    "sentences": {
+      "CREATE": "{user} ha creato {entity} «{name}»",
+      "UPDATE": "{user} ha modificato {entity} «{name}»",
+      "DELETE": "{user} ha eliminato {entity} «{name}»",
+      "ALIGN": "{user} ha allineato {entity} «{name}» al brogliaccio",
+      "IGNORE": "{user} ha ignorato la differenza su {entity} «{name}»"
+    }
   },
   "barcode": {
     "title": "Scansiona codice a barre",
